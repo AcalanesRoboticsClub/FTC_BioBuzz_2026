@@ -250,7 +250,7 @@ public class Elevator {
      * Update function - uses states to move to different positions using motion profiles
      * @param elapsedTime time since last function call
      * @param volts battery voltage
-epl     */
+    */
     public void updateElevator(double elapsedTime, double volts) {
         // Current position and velocty with a low-pass filter
         double currentPos = ticksToDistInches(elevatorMotor.getCurrentPosition());
