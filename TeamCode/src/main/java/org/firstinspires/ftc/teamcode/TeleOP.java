@@ -126,13 +126,13 @@ public class TeleOP extends LinearOpMode {
                 // Take whichever value is the most drastic change to use from either controller, ignore if a specific axis is very close to zero, then scale using a throttle curve
                 double y =  expo(deadbandExclude(calcLargestChange(gamepad1.left_stick_y, gamepad2.left_stick_y),   JOYSTICK_DEADBAND), DRIVE_CURVE_EXP);
                 double x =  expo(deadbandExclude(calcLargestChange(gamepad1.left_stick_x, gamepad2.left_stick_x),   JOYSTICK_DEADBAND), DRIVE_CURVE_EXP);
-                double rx = expo(deadbandExclude(calcLargestChange(gamepad1.right_stick_x, gamepad2.right_stick_x), JOYSTICK_DEADBAND), DRIVE_CURVE_EXP);
+                double rx = -expo(deadbandExclude(calcLargestChange(gamepad1.right_stick_x, gamepad2.right_stick_x), JOYSTICK_DEADBAND), DRIVE_CURVE_EXP);
 
                 // Flip input if driver is on the other side of the field. Pedro coordinates assume red alliance
                 if(HandoffPoseStorage.alliance_color == HandoffPoseStorage.ALLIANCE.BLUE) {
                     y *= -1;
                     x *= -1;
-                    rx *= -1;
+                    rx *= 1;
                 }
 
                 DrivePowers powers = ManualDrive.fieldCentric(y, x, rx, follower.pose().heading() - teleHeadingOffset);
