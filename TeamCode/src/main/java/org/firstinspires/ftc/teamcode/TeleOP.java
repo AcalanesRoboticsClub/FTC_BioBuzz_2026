@@ -238,11 +238,11 @@ public class TeleOP extends LinearOpMode {
 //                robot.shooter.decNectar();
 //            }
 
-            if (gamepad2.right_trigger > 0.5) {
-                robot.shooter.elevator.runForward(gamepad2.right_trigger);
+            if (gamepad2.right_trigger > 0.2) {
+                robot.shooter.elevator.manualUp(gamepad2.right_trigger);
             }
-            else if (gamepad2.left_trigger > 0.5) {
-                robot.shooter.elevator.runBackward(gamepad2.left_trigger);
+            else if (gamepad2.left_trigger > 0.2) {
+                robot.shooter.elevator.manualDown(gamepad2.left_trigger);
             }
             else {
                 robot.shooter.elevator.rest();

@@ -18,7 +18,8 @@ public class Elevator {
     DcMotorEx elevatorMotor;
     TouchSensor elevatorSwitch;
     public static boolean elevatorisUp = false;
-    final double MAX_POWER = 0.5;
+    final double MAX_POWER_UP = 0.7;
+    final double MAX_POWER_DOWN = -0.08;
     public static double FLOWER_HEIGHT = 9.1;
     static boolean SLEW_PID = true;
     static double SLEW_RATE = 0.1;
@@ -63,7 +64,7 @@ public class Elevator {
     double lastPosition = 0;
 
     // TUNING COEFFICIENTS
-    public static double CREEP_POW = -0.01;
+    public static double CREEP_POW = 0.01;
     public static double CREEP_HEIGHT = 3.4;
     public static double MAX_VEL = 20;
     public static double MAX_ACCEL = 18;
@@ -170,7 +171,7 @@ public class Elevator {
      * @return true if elevator velocity is negative
      */
     public boolean movingDown() {
-        return (elevatorMotor.getPower() < 0);
+        return (elevatorMotor.getPower() < 0.05);
     }
 
     /*
@@ -194,10 +195,12 @@ public class Elevator {
      * Manual state upwards motion, clamps power using slew function
      * @param value inputted power value
      */
-    public void runForward(double value) {
+    public void manualUp(double value) {
         elevatorState = STATE.MANUAL;
-        double power = Helpers.slew(0.4, Math.clamp(value, 0, MAX_POWER), lastPower);
-        elevatorMotor.setPower(Math.clamp(power, 0, MAX_POWER));
+        double throttle = Math.pow(value, 1.5); // throttle curve
+        double targetPower = 0.1 + throttle;
+        double power = Helpers.slew(0.4, targetPower, lastPower);
+        elevatorMotor.setPower(Math.clamp(power, 0, MAX_POWER_UP));
         lastPower = power;
 
 //        if (ticksToDistInches(elevatorMotor.getCurrentPosition()) >= MAX_HEIGHT) {
@@ -209,11 +212,13 @@ public class Elevator {
      * Manual state downwards motion, clamps power using slew function
      * @param value inputted power value
      */
-    public void runBackward(double value) {
+    public void manualDown(double value) {
         if (ticksToDistInches(elevatorMotor.getCurrentPosition()) > CREEP_HEIGHT) {
             elevatorState = STATE.MANUAL;
-            double power = Helpers.slew(0.4, -Math.clamp(value, 0, MAX_POWER), lastPower);
-            elevatorMotor.setPower(-Math.clamp(power, 0, MAX_POWER));
+            double throttle = Math.pow(value, 3); // throttle curve
+            double targetPower = 0.01 - throttle * 0.06; // want between 0.01 and -0.1 power
+            double power = Helpers.slew(0.4, targetPower, lastPower);
+            elevatorMotor.setPower(-Math.clamp(power, MAX_POWER_DOWN, 0.01));
             lastPower = power;
         }
         else {
@@ -252,7 +257,7 @@ public class Elevator {
      * @param volts battery voltage
     */
     public void updateElevator(double elapsedTime, double volts) {
-        // Current position and velocty with a low-pass filter
+        // Current position and velocity with a low-pass filter
         double currentPos = ticksToDistInches(elevatorMotor.getCurrentPosition());
         double rawVel = ticksToVel(elevatorMotor.getVelocity(), elevatorMotor.getCurrentPosition());
         filteredVel += ELEVATOR_VEL_FILTER_ALPHA * (rawVel - filteredVel);
@@ -305,7 +310,7 @@ public class Elevator {
         if (elevatorState == STATE.STOP) { // cuts power
             elevatorMotor.setPower(0);
         } else if (elevatorState == STATE.CREEP) { // creeps downward
-            pidOutput = CREEP_POW;
+            elevatorMotor.setPower(CREEP_POW);
         } else if (elevatorState != STATE.MANUAL) {
             // For hold position use a basic PID
             if (elevatorState == STATE.HOLD_POS) {
@@ -399,13 +404,13 @@ public class Elevator {
             elevatorMotor.setPower(pidOutput);
         }
 
-        // For manual movement, change to creep state regardless of velocity (TODO: fix because currently doesn't work)
+        // For manual movement, change to creep state regardless of velocity
         if (ticksToDistInches(elevatorMotor.getCurrentPosition()) < CREEP_HEIGHT && currentVel < 0 && elevatorState == STATE.MANUAL) {
             elevatorState = STATE.CREEP;
         }
 
         // For manual, hold_pos, or bottom states switch to creep state when hits creep height and velocity is not too fast
-        if (ticksToDistInches(elevatorMotor.getCurrentPosition() - CREEP_HEIGHT) < DIST_TOLERANCE && (currentVel < 0.0 && currentVel > -2.0) && (elevatorState == STATE.MANUAL || elevatorState == STATE.BOTTOM || elevatorState == STATE.HOLD_POS)) {
+        if (ticksToDistInches(elevatorMotor.getCurrentPosition() - CREEP_HEIGHT) < DIST_TOLERANCE && (currentVel < 0.0) && (elevatorState == STATE.MANUAL || elevatorState == STATE.BOTTOM || elevatorState == STATE.HOLD_POS)) {
             elevatorState = STATE.CREEP; // creep down
         }
 
@@ -424,7 +429,7 @@ public class Elevator {
 //        packet.put("Elevator Reference velocity", refVel);
 //        packet.put("Elevator current velocity", currentVel);
 //        packet.put("Error", error);
-        packet.put("Elevator Motor Power", pidOutput);
+        packet.put("Elevator Motor Power", elevatorMotor.getPower());
         packet.put("Target position", profileTarget);
 
 //        packet.put("Slew PID On", SLEW_PID);

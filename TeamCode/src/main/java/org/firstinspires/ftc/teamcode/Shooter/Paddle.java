@@ -30,9 +30,10 @@ public class Paddle {
     final double REST_UP_ANGLE = 300.0; // prevent objects from falling out
     final double REST_END_AUTO_ANGLE = 180; // rest in known pos at end of autonomous
     final double SHOOT_POS_ANGLE = 85.0;
-    final double FLOWER_POS_ANGLE = 100.0;
+    final double FLOWER_POS_ANGLE = 110.0;
+    final double FLOWER_REVERSE_ANGLE = 0.0;
     final double SHOOT_ANGLE = 360 * 2.75;
-    final double FLOWER_ANGLE = 360 * 1.5;
+    final double FLOWER_ANGLE = 360 + 50;
 
     // Mechanism constants
     final double GEAR_RATIO = 10.0 / 24.0;
@@ -56,6 +57,7 @@ public class Paddle {
     public static LAUNCH_TYPE launchType = LAUNCH_TYPE.SHOOT;
     boolean shootToggle = false;
     boolean elevatorUpReadyForProfile = true;
+    boolean secondFlowerStage = false;
 
     // Profile values
     double lastTargetAngle = 0;
@@ -106,15 +108,15 @@ public class Paddle {
     public static class PADDLE_FLOWER_PID_COEFFS {
         public static double kI = 0;
         public static double kS = 0.05445;
-        public static double kV = 0.00045;
+        public static double kV = 0.0002;
         public static double kA = 0.00004;
-        public static double kP = 0.0008;
-        public static double kD = 0.00001;
+        public static double kP = 0.001;
+        public static double kD = 0.0000;
         public static double kG = 0.0436;
-        public static double KP_POS = 0.003;
+        public static double KP_POS = 0.0055;
         public static double KP_HOLD_POS = 0;
-        public static double kLOAD_POLLEN = 0.05;
-        public static double kLOAD_NECTAR = 0.05;  // extra constant to account for game objects
+        public static double kLOAD_POLLEN = 0.0;
+        public static double kLOAD_NECTAR = 0.0;  // extra constant to account for game objects
     }
     double lastError = 0.0;
     double integral = 0.0;
@@ -180,6 +182,9 @@ public class Paddle {
     /*
      * Getter functions
      */
+    public LAUNCH_STATE getState() { // get state
+        return launch_state;
+    }
     public double getCurrentAngle() { // get angle
         return ticksToDegrees(paddleMotor.getCurrentPosition());
     }
@@ -193,9 +198,6 @@ public class Paddle {
     /*
      * Toggles paddle states
      */
-    public void toggleRest() {
-        launch_state = LAUNCH_STATE.REST;
-    }
     public void toggleShoot() {
         shootToggle = true;
     }
@@ -277,20 +279,20 @@ public class Paddle {
 
     // TODO: FUNCTION TO SEND LAUNCHER TO BOTTOM AT END OF AUTO
 
-    public void updatePaddle(double elapsedTime, double volts, boolean elevatorIsUp) {
-        paddleMotor.setPower(pidOutput);
-
-        double currentAmps = paddleMotor.getCurrent(CurrentUnit.AMPS);
-        TelemetryPacket packet = new TelemetryPacket();
-//        packet.put("Current Angle (360)", currentAngle % 360);
-        packet.put("Current Angle", getCurrentAngle());
-        packet.put("Motor current", currentAmps);
-        packet.put("PIDOutput", pidOutput);
-        packet.put("current velocity", ticksPerSecToDegPerSec(paddleMotor.getVelocity()));
-        packet.put("paddle state", launch_state);
-//        packet.put("paddle velocity", ticksToDegrees(paddleMotor.getVelocity()));
-        FtcDashboard.getInstance().sendTelemetryPacket(packet);
-    }
+//    public void updatePaddle(double elapsedTime, double volts, boolean elevatorIsUp) {
+//        paddleMotor.setPower(pidOutput);
+//
+//        double currentAmps = paddleMotor.getCurrent(CurrentUnit.AMPS);
+//        TelemetryPacket packet = new TelemetryPacket();
+////        packet.put("Current Angle (360)", currentAngle % 360);
+//        packet.put("Current Angle", getCurrentAngle());
+//        packet.put("Motor current", currentAmps);
+//        packet.put("PIDOutput", pidOutput);
+//        packet.put("current velocity", ticksPerSecToDegPerSec(paddleMotor.getVelocity()));
+//        packet.put("paddle state", launch_state);
+////        packet.put("paddle velocity", ticksToDegrees(paddleMotor.getVelocity()));
+//        FtcDashboard.getInstance().sendTelemetryPacket(packet);
+//    }
 
     /**
      * Update function - uses states to move and shoot using motion profiles
@@ -298,22 +300,22 @@ public class Paddle {
      * @param volts battery voltage
      * @param elevatorIsUp elevator is above the ground
      */
-    public void updatePaddle2(double elapsedTime, double volts, boolean elevatorIsUp) {
+    public void updatePaddle(double elapsedTime, double volts, boolean elevatorIsUp) {
         // Get current angle and velocity (velocity uses low-pass filter to smooth out motion)
         double currentAngle = getCurrentAngle();
         double rawVel = ticksPerSecToDegPerSec(paddleMotor.getVelocity());
         filteredVel += LAUNCH_VEL_FILTER_ALPHA * (rawVel - filteredVel);
         double currentVel = filteredVel;
 
-        // Joystick button pressed to toggle shoot and start profile
+        // Joystick button pressed to toggle shoot and start position profile
         if (shootToggle) {
-            // For flower immediately shoot
+            // For flower swings back a little to prevent stalling on balls
             if (launchType == LAUNCH_TYPE.FLOWER) {
                 targetAngle = currentAngle - ((currentAngle % 360.0) - FLOWER_POS_ANGLE);
                 launch_state = LAUNCH_STATE.POSITION;
                 startProfile(currentAngle);
             }
-            // For normal shoot, first go to POSITION state and spin backwards before shooting
+            // For normal shoot, swings back as far as it can
             else {
                 targetAngle = currentAngle - (((currentAngle % 360.0) - SHOOT_POS_ANGLE));
                 launch_state = LAUNCH_STATE.POSITION;
@@ -347,6 +349,7 @@ public class Paddle {
         double error = targetAngle - currentAngle;
         pidOutput = 0.0;
         double refVel = 0.0;
+        boolean profile_done = false;
 
         // SPIT state: move in reverse direction
         if (launch_state == LAUNCH_STATE.SPIT) {
@@ -360,43 +363,43 @@ public class Paddle {
 
             double accel;
             double refAcc;
-            boolean profile_done = false;
             double pid_load = 0; // account for load of game objects
             double pid_I = 0;
             double velError = 0;
-            // For flower currently does a basic motion profile with flower shoot acceleration
-            // might swap to shoot profile version with accel dist later
+            // Flower - rotates up, stops, and then goes backward to prevent overhitting the balls and stop them from falling off rials
             if (launchType == LAUNCH_TYPE.FLOWER) {
                 double dist = Math.abs(profileTargetAngle - profileStartAngle);
                 sp = Shooter.motion_profile(FLOWER_SHOOT_ACCEL, FLOWER_VELOCITY, dist, shootTimer.seconds());
                 refVel = sp[1];
                 refAcc = sp[2];
-                refAngle = Math.min(profileStartAngle + sp[0], currentAngle + 15);
-                profile_done = shootTimer.seconds() > 5;
+                refAngle = profileStartAngle + profileDir * sp[0];
 
-//                shootDist = currentAngle- profileStartAngle;
-//                sp = Shooter.distance_profile(FLOWER_ACCEL_DIST, FLOWER_CRUISE_DIST, FLOWER_VELOCITY, 0.5*FLOWER_VELOCITY, shootDist);
+                // first stage - rotate forward until reach target angle
+                if (!secondFlowerStage && Math.abs(currentAngle - profileTargetAngle) < 10) {
+                    secondFlowerStage = true;
+                    targetAngle = currentAngle - ((currentAngle % 360.0) - FLOWER_REVERSE_ANGLE);
+                    startProfile(currentAngle);
+                }
+                // second stage - rotate backward to 0 degrees, run for four seconds
+                else if (secondFlowerStage && shootTimer.seconds() > 4) {
+                    profile_done = true;
+                }
 
-                // predicted angle, velocity, and acceleration
-//                refAngle = currentAngle; // not part of shoot profile
-//                refVel = sp[0];
-//                refAcc = sp[1];
-//                profile_done = (sp[2] == 1);
-
+                // accounts for game object load (currently not using)
                 if (Math.abs(profileTargetAngle - currentAngle) > 50) {
                     pid_load = PADDLE_FLOWER_PID_COEFFS.kLOAD_POLLEN * Shooter.numPollen + PADDLE_FLOWER_PID_COEFFS.kLOAD_NECTAR * Shooter.numNectar;
                 }
                 velError = refVel - currentVel;
 
-                // integral term (for flower)
-                velIntegral += velError * elapsedTime;
-                double lim = I_MAX / Math.max(PADDLE_FLOWER_PID_COEFFS.kI, 1e-9);
-                velIntegral = Math.max(-lim, Math.min(lim, velIntegral));
-                pid_I = Math.max(-0.3, Math.min(0.3, velIntegral*PADDLE_FLOWER_PID_COEFFS.kI));
+//                // integral term (for flower) NOT USING
+//                velIntegral += velError * elapsedTime;
+//                double lim = I_MAX / Math.max(PADDLE_FLOWER_PID_COEFFS.kI, 1e-9);
+//                velIntegral = Math.max(-lim, Math.min(lim, velIntegral));
+//                pid_I = Math.max(-0.3, Math.min(0.3, velIntegral*PADDLE_FLOWER_PID_COEFFS.kI));
             }
-            // For shoot uses a set acceleration distance to calculate the acceleration
+            // For shoot uses a distance profile - set acceleration distance to calculate the acceleration
             else {
-                shootDist = currentAngle - profileStartAngle; // distance travelled since start
+                shootDist = currentAngle - profileStartAngle; // distance traveled since start
                 sp = Shooter.distance_profile(SHOOT_ACCEL_DIST, SHOOT_CRUISE_DIST, shootRefVel, 50, shootDist); // set initial velocity to 50 deg/s
 
                 // predicted angle, velocity, and acceleration
@@ -406,6 +409,7 @@ public class Paddle {
                 profile_done = (sp[2] == 1);
                 velError = refVel - currentVel;
 
+                // accounts for game objects
                 if (shootDist > SHOOT_ACCEL_DIST && shootDist < SHOOT_ACCEL_DIST + SHOOT_CRUISE_DIST) {
                     pid_load = PADDLE_SHOOT_PID_COEFFS.kLOAD_POLLEN * Shooter.numPollen + PADDLE_SHOOT_PID_COEFFS.kLOAD_NECTAR * Shooter.numNectar;
                 }
@@ -414,6 +418,7 @@ public class Paddle {
             double derivative = (velError - lastShootError) / elapsedTime;
             lastShootError = velError;
 
+            // if profile still running use PID coefficients to get output
             if (!profile_done) {
                 if (launchType == LAUNCH_TYPE.FLOWER) {
                     pidOutput = PADDLE_FLOWER_PID_COEFFS.kS * Math.signum(refVel) +
@@ -423,10 +428,6 @@ public class Paddle {
                             PADDLE_FLOWER_PID_COEFFS.kD * derivative +
                             PADDLE_FLOWER_PID_COEFFS.KP_POS * (refAngle - currentAngle) +
                             pid_load;
-
-                    if (Math.abs(currentAngle - 170) < 3 && Math.abs(currentAngle - profileTargetAngle) < 180) {
-                        pidOutput = -0.3;
-                    }
                 } else {
                     pidOutput = PADDLE_SHOOT_PID_COEFFS.kS * Math.signum(refVel) +
                             PADDLE_SHOOT_PID_COEFFS.kV * refVel +
@@ -437,8 +438,10 @@ public class Paddle {
                             pid_load;
                 }
             }
+            // once profile is done, let it decelerate on its own and then start rest profile
             else {
                 pidOutput = 0;
+                secondFlowerStage = false;
 
                 // once paddle has slowed down, change to rest profile
                 if (currentVel < 100) {
@@ -537,7 +540,7 @@ public class Paddle {
         double currentAmps = paddleMotor.getCurrent(CurrentUnit.AMPS);
         TelemetryPacket packet = new TelemetryPacket();
 //        packet.put("Current Angle (360)", currentAngle % 360);
-//        packet.put("Current Angle", currentAngle);
+        packet.put("Current Angle", currentAngle);
         packet.put("Target Angle", profileTargetAngle);
         packet.put("Ref Angle", refAngle);
         packet.put("Ref Vel", refVel);
@@ -548,6 +551,8 @@ public class Paddle {
         packet.put("PIDOutput", pidOutput);
         packet.put("shoot velocity", shootVelocity);
         packet.put("paddle state", launch_state);
+        packet.put("profile done", profile_done);
+        packet.put("second flower stage", secondFlowerStage);
 //        packet.put("paddle velocity", ticksToDegrees(paddleMotor.getVelocity()));
         FtcDashboard.getInstance().sendTelemetryPacket(packet);
     }
