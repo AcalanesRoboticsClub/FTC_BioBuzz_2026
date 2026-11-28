@@ -12,6 +12,8 @@ import com.acmerobotics.dashboard.config.Config;
 import com.acmerobotics.dashboard.FtcDashboard;
 import com.acmerobotics.dashboard.telemetry.TelemetryPacket;
 
+import org.firstinspires.ftc.robotcore.external.navigation.CurrentUnit;
+
 @Config
 public class Paddle {
     DcMotorEx paddleMotor;
@@ -275,9 +277,20 @@ public class Paddle {
 
     // TODO: FUNCTION TO SEND LAUNCHER TO BOTTOM AT END OF AUTO
 
-//    public void updatePaddle(double elapsedTime, double volts, boolean elevatorIsUp) {
-//        paddleMotor.setPower(pidOutput);
-//    }
+    public void updatePaddle(double elapsedTime, double volts, boolean elevatorIsUp) {
+        paddleMotor.setPower(pidOutput);
+
+        double currentAmps = paddleMotor.getCurrent(CurrentUnit.AMPS);
+        TelemetryPacket packet = new TelemetryPacket();
+//        packet.put("Current Angle (360)", currentAngle % 360);
+        packet.put("Current Angle", getCurrentAngle());
+        packet.put("Motor current", currentAmps);
+        packet.put("PIDOutput", pidOutput);
+        packet.put("current velocity", ticksPerSecToDegPerSec(paddleMotor.getVelocity()));
+        packet.put("paddle state", launch_state);
+//        packet.put("paddle velocity", ticksToDegrees(paddleMotor.getVelocity()));
+        FtcDashboard.getInstance().sendTelemetryPacket(packet);
+    }
 
     /**
      * Update function - uses states to move and shoot using motion profiles
@@ -285,7 +298,7 @@ public class Paddle {
      * @param volts battery voltage
      * @param elevatorIsUp elevator is above the ground
      */
-    public void updatePaddle(double elapsedTime, double volts, boolean elevatorIsUp) {
+    public void updatePaddle2(double elapsedTime, double volts, boolean elevatorIsUp) {
         // Get current angle and velocity (velocity uses low-pass filter to smooth out motion)
         double currentAngle = getCurrentAngle();
         double rawVel = ticksPerSecToDegPerSec(paddleMotor.getVelocity());
@@ -521,6 +534,7 @@ public class Paddle {
 //            elevatorUpReadyForProfile = false;
 //        }
 
+        double currentAmps = paddleMotor.getCurrent(CurrentUnit.AMPS);
         TelemetryPacket packet = new TelemetryPacket();
 //        packet.put("Current Angle (360)", currentAngle % 360);
 //        packet.put("Current Angle", currentAngle);
@@ -530,6 +544,7 @@ public class Paddle {
         packet.put("current vel", currentVel);
 //        packet.put("Shoot Ref Dist", shootDist);
 //        packet.put("Error", error);
+        packet.put("Motor current", currentAmps);
         packet.put("PIDOutput", pidOutput);
         packet.put("shoot velocity", shootVelocity);
         packet.put("paddle state", launch_state);
