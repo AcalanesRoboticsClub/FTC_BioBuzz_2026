@@ -93,19 +93,17 @@ public class Robot {
         }
 
         // Blinking lights
-        // green - flower
-        // purple - shoot
         // number yellow blinks - pollen
         // number blue blinks - nectar
         // number red blinks - nectar
         double backgroundColor = 0; // off - shoot
-        if (shooter.isFlowerMode()) {
-            backgroundColor = 0.0; // green - flower
-        }
+//        if (shooter.isFlowerMode()) {
+//            backgroundColor = 0.0; // green - flower
+//        }
         double cycleTime = patternTimer.seconds();
         double timeToBlink = 0.25;
-        double timeForPollen = shooter.numPollen * timeToBlink;
-        double timeForNectar = shooter.numNectar * timeToBlink;
+        double timeForPollen = Shooter.numPollen * timeToBlink;
+        double timeForNectar = Shooter.numNectar * timeToBlink;
         if (cycleTime < 1) {
             ledIndicator.setPosition(backgroundColor);
         }
