@@ -169,11 +169,8 @@ public class TeleOP extends LinearOpMode {
 //            }
 //            telemetry.addData("Launch state: ", shooter.launcher.getCurrentState());
 
-            if (gamepad2.backWasPressed()) {
+            if (gamepad2.backWasPressed() || gamepad1.backWasPressed()) {
                 robot.shooter.paddle.shootState();
-            }
-            if (gamepad1.backWasPressed()) {
-                robot.shooter.paddle.paddleFoward();
             }
 
             if (gamepad1.aWasPressed() || gamepad2.aWasPressed()) {
@@ -238,11 +235,11 @@ public class TeleOP extends LinearOpMode {
 //                robot.shooter.decNectar();
 //            }
 
-            if (gamepad2.right_trigger > 0.5) {
-                robot.shooter.elevator.runForward(gamepad2.right_trigger);
+            if (gamepad2.right_trigger > 0.2) {
+                robot.shooter.elevator.manualUp(gamepad2.right_trigger);
             }
-            else if (gamepad2.left_trigger > 0.5) {
-                robot.shooter.elevator.runBackward(gamepad2.left_trigger);
+            else if (gamepad2.left_trigger > 0.2) {
+                robot.shooter.elevator.manualDown(gamepad2.left_trigger);
             }
             else {
                 robot.shooter.elevator.rest();

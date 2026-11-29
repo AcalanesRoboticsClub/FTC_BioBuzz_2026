@@ -180,7 +180,7 @@ public class Shooter {
         }
 
         // When elevator is moving down, move paddle to normal resting position
-        if (elevator.movingDown()) {
+        if (elevator.movingDown() && paddle.getState() == Paddle.LAUNCH_STATE.REST_ELEVATOR_UP) {
             paddle.toggleNormalRest();
         }
 
