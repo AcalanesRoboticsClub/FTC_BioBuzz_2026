@@ -135,6 +135,11 @@ public class Paddle {
     public static double FLOWER_CRUISE_DIST = 270;
     double lastShootError = 0.0;
 
+    // Motor current telemetry is sampled at a low rate (see sampleCurrentAmps)
+    public static double CURRENT_SAMPLE_MS = 100;
+    double lastCurrentAmps = Double.NaN; // NaN until the first sample
+    ElapsedTime currentSampleTimer = new ElapsedTime();
+
     /**
      * converts from degrees to ticks
      * @param degrees degrees paddle has rotated
@@ -537,7 +542,7 @@ public class Paddle {
 //            elevatorUpReadyForProfile = false;
 //        }
 
-        double currentAmps = paddleMotor.getCurrent(CurrentUnit.AMPS);
+        double currentAmps = sampleCurrentAmps();
         TelemetryPacket packet = new TelemetryPacket();
 //        packet.put("Current Angle (360)", currentAngle % 360);
         packet.put("Current Angle", currentAngle);
@@ -555,6 +560,20 @@ public class Paddle {
         packet.put("second flower stage", secondFlowerStage);
 //        packet.put("paddle velocity", ticksToDegrees(paddleMotor.getVelocity()));
         FtcDashboard.getInstance().sendTelemetryPacket(packet);
+    }
+
+    /**
+     * Motor current is not part of a bulk read, so every getCurrent() is its own hub transaction.
+     * It is only used for telemetry, so sample it every CURRENT_SAMPLE_MS and reuse the last value
+     * in between. Set CURRENT_SAMPLE_MS to 0 to read it every loop.
+     * @return paddle motor current in amps
+     */
+    private double sampleCurrentAmps() {
+        if (Double.isNaN(lastCurrentAmps) || currentSampleTimer.milliseconds() >= CURRENT_SAMPLE_MS) {
+            lastCurrentAmps = paddleMotor.getCurrent(CurrentUnit.AMPS);
+            currentSampleTimer.reset();
+        }
+        return lastCurrentAmps;
     }
 
     /*

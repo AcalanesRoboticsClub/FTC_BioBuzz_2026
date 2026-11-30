@@ -63,6 +63,13 @@ public class Elevator {
     public static double elevatorPidOutput = 0;
     double lastPosition = 0;
 
+    // Hardware state remembered between calls, so the loop doesn't have to ask the hub again
+    // Encoder zero is kept in software: while the bottom switch is active, zeroOffsetTicks follows the
+    // raw encoder count, so the zeroed position reads exactly 0 (replaces a STOP_AND_RESET_ENCODER every loop)
+    int zeroOffsetTicks = 0; // the constructor resets the hub encoder, so raw ticks start at 0
+    boolean bottomPressed = false; // bottom switch state read in the last updateElevator
+    double commandedPower = 0; // last power sent to elevatorMotor (the constructor's reset leaves it at 0)
+
     // TUNING COEFFICIENTS
     public static double CREEP_POW = 0.01;
     public static double CREEP_HEIGHT = 3.4;
@@ -148,15 +155,47 @@ public class Elevator {
      * Sets hold state, where elevator holds current position
      */
     private void setHoldState() {
-        elevatorState = STATE.HOLD_POS;
-        holdPos = ticksToDistInches(elevatorMotor.getCurrentPosition());
+        setHoldState(ticksToDistInches(zeroedTicks()));
     }
 
     /**
+     * Sets hold state at a position already read this loop
+     * @param posInches position to hold, in inches
+     */
+    private void setHoldState(double posInches) {
+        elevatorState = STATE.HOLD_POS;
+        holdPos = posInches;
+    }
+
+    /**
+     * @return encoder ticks relative to the software zero (the last time the bottom switch was active)
+     */
+    private int zeroedTicks() {
+        return elevatorMotor.getCurrentPosition() - zeroOffsetTicks;
+    }
+
+    /**
+     * Sets motor power and remembers it, so the power can be checked without asking the hub
+     * @param power power to set
+     */
+    private void setElevatorPower(double power) {
+        elevatorMotor.setPower(power);
+        commandedPower = power;
+    }
+
+    /**
+     * Reads the switch from the hub. Use bottomSwitchPressed() inside the loop instead.
      * @return true if bottom switch is pressed
      */
     public boolean hitBottom() {
         return elevatorSwitch.isPressed();
+    }
+
+    /**
+     * @return true if bottom switch was pressed when updateElevator last read it (no hub read)
+     */
+    public boolean bottomSwitchPressed() {
+        return bottomPressed;
     }
 
     /**
@@ -168,10 +207,11 @@ public class Elevator {
 
     /**
      * Checks if elevator is moving down
-     * @return true if elevator velocity is negative
+     * Uses the last commanded power instead of reading it back from the hub
+     * @return true if elevator power is below 0.05
      */
     public boolean movingDown() {
-        return (elevatorMotor.getPower() < 0.05);
+        return (commandedPower < 0.05);
     }
 
     /*
@@ -200,7 +240,7 @@ public class Elevator {
         double throttle = Math.pow(value, 1.5); // throttle curve
         double targetPower = 0.1 + throttle;
         double power = Helpers.slew(0.4, targetPower, lastPower);
-        elevatorMotor.setPower(Math.clamp(power, 0, MAX_POWER_UP));
+        setElevatorPower(Math.clamp(power, 0, MAX_POWER_UP));
         lastPower = power;
 
 //        if (ticksToDistInches(elevatorMotor.getCurrentPosition()) >= MAX_HEIGHT) {
@@ -213,12 +253,12 @@ public class Elevator {
      * @param value inputted power value
      */
     public void manualDown(double value) {
-        if (ticksToDistInches(elevatorMotor.getCurrentPosition()) > CREEP_HEIGHT) {
+        if (ticksToDistInches(zeroedTicks()) > CREEP_HEIGHT) {
             elevatorState = STATE.MANUAL;
             double throttle = Math.pow(value, 3); // throttle curve
             double targetPower = 0.01 - throttle * 0.06; // want between 0.01 and -0.1 power
             double power = Helpers.slew(0.4, targetPower, lastPower);
-            elevatorMotor.setPower(-Math.clamp(power, MAX_POWER_DOWN, 0.01));
+            setElevatorPower(-Math.clamp(power, MAX_POWER_DOWN, 0.01));
             lastPower = power;
         }
         else {
@@ -257,28 +297,38 @@ public class Elevator {
      * @param volts battery voltage
     */
     public void updateElevator(double elapsedTime, double volts) {
+        // Read each sensor once per loop (encoder and velocity come from the bulk cache)
+        int rawTicks = elevatorMotor.getCurrentPosition();
+        double rawTicksPerSec = elevatorMotor.getVelocity();
+
         // Current position and velocity with a low-pass filter
-        double currentPos = ticksToDistInches(elevatorMotor.getCurrentPosition());
-        double rawVel = ticksToVel(elevatorMotor.getVelocity(), elevatorMotor.getCurrentPosition());
+        // Uses the zero from the previous loop, as it is read before this loop's bottom-switch check
+        int ticksBeforeZero = rawTicks - zeroOffsetTicks;
+        double currentPos = ticksToDistInches(ticksBeforeZero);
+        double rawVel = ticksToVel(rawTicksPerSec, ticksBeforeZero);
         filteredVel += ELEVATOR_VEL_FILTER_ALPHA * (rawVel - filteredVel);
         double currentVel = filteredVel;
 
         double pidOutput = 0.0;
         double error = 0.0;
 
-        // When elevator hits the bottom switch encoder is reset to 0
-        if (hitBottom()) {
-            elevatorMotor.setMode(DcMotorEx.RunMode.STOP_AND_RESET_ENCODER);
-            elevatorMotor.setMode(DcMotorEx.RunMode.RUN_WITHOUT_ENCODER);
+        // When elevator hits the bottom switch encoder is zeroed
+        // Done in software: the zero follows the raw count while the switch is active, so the position
+        // below reads exactly 0 on every loop the switch is active, without sending a mode change to the hub
+        bottomPressed = elevatorSwitch.isPressed();
+        if (bottomPressed) {
+            zeroOffsetTicks = rawTicks;
         }
+        int ticks = rawTicks - zeroOffsetTicks; // position after the zero check, 0 while the switch is active
+        double posAfterZero = ticksToDistInches(ticks);
 
         // If elevator goes above max height during top PID set to hold state (manual motion overrides this)
-        if ((ticksToDistInches(elevatorMotor.getCurrentPosition()) >= MAX_HEIGHT) && (elevatorState == STATE.TOP)) {
-            setHoldState();
+        if ((posAfterZero >= MAX_HEIGHT) && (elevatorState == STATE.TOP)) {
+            setHoldState(posAfterZero);
         }
 
         // if elevator position is higher than 0.5 inches, elevator is above the ground
-        if ((ticksToDistInches(elevatorMotor.getCurrentPosition())) >= 0.5) {
+        if (posAfterZero >= 0.5) {
             elevatorisUp = true;
         } else {
             elevatorisUp = false;
@@ -308,9 +358,9 @@ public class Elevator {
         }
 
         if (elevatorState == STATE.STOP) { // cuts power
-            elevatorMotor.setPower(0);
+            setElevatorPower(0);
         } else if (elevatorState == STATE.CREEP) { // creeps downward
-            elevatorMotor.setPower(CREEP_POW);
+            setElevatorPower(CREEP_POW);
         } else if (elevatorState != STATE.MANUAL) {
             // For hold position use a basic PID
             if (elevatorState == STATE.HOLD_POS) {
@@ -401,35 +451,35 @@ public class Elevator {
 
             lastPIDOutput = pidOutput;
 
-            elevatorMotor.setPower(pidOutput);
+            setElevatorPower(pidOutput);
         }
 
         // For manual movement, change to creep state regardless of velocity
-        if (ticksToDistInches(elevatorMotor.getCurrentPosition()) < CREEP_HEIGHT && currentVel < 0 && elevatorState == STATE.MANUAL) {
+        if (posAfterZero < CREEP_HEIGHT && currentVel < 0 && elevatorState == STATE.MANUAL) {
             elevatorState = STATE.CREEP;
         }
 
         // For manual, hold_pos, or bottom states switch to creep state when hits creep height and velocity is not too fast
-        if (ticksToDistInches(elevatorMotor.getCurrentPosition() - CREEP_HEIGHT) < DIST_TOLERANCE && (currentVel < 0.0) && (elevatorState == STATE.MANUAL || elevatorState == STATE.BOTTOM || elevatorState == STATE.HOLD_POS)) {
+        if (ticksToDistInches(ticks - CREEP_HEIGHT) < DIST_TOLERANCE && (currentVel < 0.0) && (elevatorState == STATE.MANUAL || elevatorState == STATE.BOTTOM || elevatorState == STATE.HOLD_POS)) {
             elevatorState = STATE.CREEP; // creep down
         }
 
         // once almost to the bottom and velocity is low stop motor
-        if (ticksToDistInches(elevatorMotor.getCurrentPosition()) < DIST_TOLERANCE && (currentVel < 0.0 && currentVel > -2.0) && (elevatorState == STATE.MANUAL || elevatorState == STATE.CREEP || elevatorState == STATE.HOLD_POS)) {
+        if (posAfterZero < DIST_TOLERANCE && (currentVel < 0.0 && currentVel > -2.0) && (elevatorState == STATE.MANUAL || elevatorState == STATE.CREEP || elevatorState == STATE.HOLD_POS)) {
             elevatorState = STATE.STOP; // don't hold position, just stop motor
         }
 
         TelemetryPacket packet = new TelemetryPacket();
 
-        packet.put("Switch pressed", hitBottom());
+        packet.put("Switch pressed", bottomPressed);
         packet.put("Elevator State", elevatorState.toString());
-//        packet.put("Elevator ticks", elevatorMotor.getCurrentPosition());
+//        packet.put("Elevator ticks", ticks);
         packet.put("Elevator Current position", currentPos);
         packet.put("Elevator Reference position", refPos);
 //        packet.put("Elevator Reference velocity", refVel);
 //        packet.put("Elevator current velocity", currentVel);
 //        packet.put("Error", error);
-        packet.put("Elevator Motor Power", elevatorMotor.getPower());
+        packet.put("Elevator Motor Power", commandedPower);
         packet.put("Target position", profileTarget);
 
 //        packet.put("Slew PID On", SLEW_PID);

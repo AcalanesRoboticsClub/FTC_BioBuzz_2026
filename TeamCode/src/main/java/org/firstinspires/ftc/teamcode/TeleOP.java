@@ -80,6 +80,9 @@ public class TeleOP extends LinearOpMode {
         if (isStopRequested()) return;
 
         while (opModeIsActive()) {
+            // Must be first: clears the bulk cache before any hardware read this loop
+            robot.beginLoop();
+
             // ---------------------------- Chassis Driving Logic --------------------------------
             final double JOYSTICK_DEADBAND = 0.03;
             final double COAST_SECONDS = 1.00;

@@ -9,10 +9,13 @@ import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.hardware.Servo;
 
+import org.firstinspires.ftc.teamcode.Helpers;
+
 @Config
 public class Hood {
     Servo hoodServo;
     double position = 0.5; // position of hood
+    Helpers.OutputCache positionCache = new Helpers.OutputCache(); // skips unchanged servo writes
 
     public Hood(HardwareMap hardwareMap) {
         hoodServo = hardwareMap.get(Servo.class, "hoodServo");
@@ -20,10 +23,12 @@ public class Hood {
 
     /**
      * Gets position of servo
+     * Returns the commanded position (clipped to the servo range like Servo.setPosition) instead of
+     * asking the hub
      * @return position of servo
      */
     public double getPos() {
-        return hoodServo.getPosition();
+        return Math.max(0.0, Math.min(1.0, position));
     }
 
     /**
@@ -53,7 +58,9 @@ public class Hood {
      * Updates hood position
      */
     public void updateHood() {
-        hoodServo.setPosition(position);
+        if (positionCache.shouldWrite(position)) {
+            hoodServo.setPosition(position);
+        }
 
         TelemetryPacket packet = new TelemetryPacket();
 

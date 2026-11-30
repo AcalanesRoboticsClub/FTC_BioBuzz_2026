@@ -178,7 +178,7 @@ public class Shooter {
 
         // If initial delay is over, run the paddle
         if (runPaddle) {
-            paddle.updatePaddle(dt, volts, !elevator.hitBottom());
+            paddle.updatePaddle(dt, volts, !elevator.bottomSwitchPressed());
         }
 
         // When elevator is moving down, move paddle to normal resting position
