@@ -26,6 +26,8 @@ public class Shooter {
     double timeToElevatorDown = 4;
     boolean elevatorDeployed = false;
 
+    ShotTree tree;
+
     public Shooter(HardwareMap hardwareMap) {
         hood = new Hood(hardwareMap);
         paddle = new Paddle(hardwareMap);
@@ -174,7 +176,7 @@ public class Shooter {
         hood.updateHood();
         elevator.updateElevator(dt, volts);
 
-        // If intial delay is over, run the paddle
+        // If initial delay is over, run the paddle
         if (runPaddle) {
             paddle.updatePaddle(dt, volts, !elevator.hitBottom());
         }
