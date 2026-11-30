@@ -26,7 +26,7 @@ public class Paddle {
     static double SLEW_RATE = 0.15;
 
     // Angle constants
-    final double REST_ANGLE = 270.0; // help guide objects into sleeve
+    final double REST_ANGLE = 275.0; // help guide objects into sleeve
     final double REST_UP_ANGLE = 300.0; // prevent objects from falling out
     final double REST_END_AUTO_ANGLE = 180; // rest in known pos at end of autonomous
     final double SHOOT_POS_ANGLE = 85.0;
@@ -79,41 +79,37 @@ public class Paddle {
     // PID TUNING COEFFICIENTS
     @Config
     public static class PADDLE_PID_COEFFS {
-        public static double kS = 0.0546;
-        public static double kV = 0.0002;
-        public static double kA = 0.00006;
-        public static double kP = 0.0001;
+        public static double kS = 0.0605; // (Vup - Vdown)/2     0.0546
+        public static double kV = 0.0001; // 0.0002
+        public static double kA = 0.00005; // 0.00006
+        public static double kP = 0.00005; // 0.0001
         public static double kI = 0;
-        public static double kD = 0.00001;
-        public static double kG = 0.04345; // (-0.0979-0.011)/2,    0.0436
-        public static double KP_POS = 0.003;
-        public static double KP_HOLD_POS = 0.008;
+        public static double kD = 0; // 0.00001
+        public static double kG = 0.0275; // (0.088 - 0.033)/2         (0.0979-0.011)/2,    0.04345   (Vup + Vdown)/2
+        public static double KP_POS = 0.001; // 0.003
+        public static double KP_HOLD_POS = 0.002; // 0.008
     }
     @Config
     public static class PADDLE_SHOOT_PID_COEFFS {
         public static double kI = 0;
-        public static double kS = 0.05445;
-        public static double kV = 0.0002;
-        public static double kA = 0.00005; // 0.006
-        public static double kP = 0.0004; // 0.002
-        public static double kD = 0;
-        public static double kG = 0.0436;
-        public static double KP_POS = 0;
+        public static double kV = 0.0001; // 0.0002
+        public static double kA = 0.000035; // 0.00005
+        public static double kP = 0.00035; // 0.0004
+        public static double kD = 0.00001;
+        public static double KP_POS = 0.001;
         public static double KP_HOLD_POS = 0;
-        public static double kLOAD_POLLEN = 8;  // extra constant to account for game objects
+        public static double kLOAD_POLLEN = 5;  // extra constant to account for game objects
         // ˜100 for 4 pollen?
-        public static double kLOAD_NECTAR = 0.00;  // extra constant to account for game objects
+        public static double kLOAD_NECTAR = 9;  // extra constant to account for game objects
     }
     @Config
     public static class PADDLE_FLOWER_PID_COEFFS {
         public static double kI = 0;
-        public static double kS = 0.05445;
-        public static double kV = 0.0002;
-        public static double kA = 0.00004;
-        public static double kP = 0.001;
+        public static double kV = 0.00035; // 0.0002
+        public static double kA = 0.00006; // 0.00004
+        public static double kP = 0.001; // 0.001
         public static double kD = 0.0000;
-        public static double kG = 0.0436;
-        public static double KP_POS = 0.0055;
+        public static double KP_POS = 0.0018; // 0.0055
         public static double KP_HOLD_POS = 0;
         public static double kLOAD_POLLEN = 0.0;
         public static double kLOAD_NECTAR = 0.0;  // extra constant to account for game objects
@@ -279,20 +275,20 @@ public class Paddle {
 
     // TODO: FUNCTION TO SEND LAUNCHER TO BOTTOM AT END OF AUTO
 
-//    public void updatePaddle(double elapsedTime, double volts, boolean elevatorIsUp) {
-//        paddleMotor.setPower(pidOutput);
-//
-//        double currentAmps = paddleMotor.getCurrent(CurrentUnit.AMPS);
-//        TelemetryPacket packet = new TelemetryPacket();
-////        packet.put("Current Angle (360)", currentAngle % 360);
-//        packet.put("Current Angle", getCurrentAngle());
-//        packet.put("Motor current", currentAmps);
-//        packet.put("PIDOutput", pidOutput);
-//        packet.put("current velocity", ticksPerSecToDegPerSec(paddleMotor.getVelocity()));
-//        packet.put("paddle state", launch_state);
-////        packet.put("paddle velocity", ticksToDegrees(paddleMotor.getVelocity()));
-//        FtcDashboard.getInstance().sendTelemetryPacket(packet);
-//    }
+    public void updatePaddle2(double elapsedTime, double volts, boolean elevatorIsUp) {
+        paddleMotor.setPower(pidOutput);
+
+        double currentAmps = paddleMotor.getCurrent(CurrentUnit.AMPS);
+        TelemetryPacket packet = new TelemetryPacket();
+//        packet.put("Current Angle (360)", currentAngle % 360);
+        packet.put("Current Angle", getCurrentAngle());
+        packet.put("Motor current", currentAmps);
+        packet.put("PIDOutput", pidOutput);
+        packet.put("current velocity", ticksPerSecToDegPerSec(paddleMotor.getVelocity()));
+        packet.put("paddle state", launch_state);
+//        packet.put("paddle velocity", ticksToDegrees(paddleMotor.getVelocity()));
+        FtcDashboard.getInstance().sendTelemetryPacket(packet);
+    }
 
     /**
      * Update function - uses states to move and shoot using motion profiles
@@ -301,6 +297,10 @@ public class Paddle {
      * @param elevatorIsUp elevator is above the ground
      */
     public void updatePaddle(double elapsedTime, double volts, boolean elevatorIsUp) {
+        if (Shooter.numPollen > 2) {
+            PADDLE_SHOOT_PID_COEFFS.kLOAD_POLLEN = 9;
+        }
+
         // Get current angle and velocity (velocity uses low-pass filter to smooth out motion)
         double currentAngle = getCurrentAngle();
         double rawVel = ticksPerSecToDegPerSec(paddleMotor.getVelocity());
@@ -375,7 +375,7 @@ public class Paddle {
                 refAngle = profileStartAngle + profileDir * sp[0];
 
                 // first stage - rotate forward until reach target angle
-                if (!secondFlowerStage && Math.abs(currentAngle - profileTargetAngle) < 10) {
+                if (!secondFlowerStage && (Math.abs(currentAngle - profileTargetAngle) < 10 || shootTimer.seconds() > 2)) {
                     secondFlowerStage = true;
                     targetAngle = currentAngle - ((currentAngle % 360.0) - FLOWER_REVERSE_ANGLE);
                     startProfile(currentAngle);
@@ -421,7 +421,7 @@ public class Paddle {
             // if profile still running use PID coefficients to get output
             if (!profile_done) {
                 if (launchType == LAUNCH_TYPE.FLOWER) {
-                    pidOutput = PADDLE_FLOWER_PID_COEFFS.kS * Math.signum(refVel) +
+                    pidOutput = PADDLE_PID_COEFFS.kS * Math.signum(refVel) +
                             PADDLE_FLOWER_PID_COEFFS.kV * refVel +
                             PADDLE_FLOWER_PID_COEFFS.kA * refAcc +
                             PADDLE_FLOWER_PID_COEFFS.kP * velError +
@@ -429,7 +429,7 @@ public class Paddle {
                             PADDLE_FLOWER_PID_COEFFS.KP_POS * (refAngle - currentAngle) +
                             pid_load;
                 } else {
-                    pidOutput = PADDLE_SHOOT_PID_COEFFS.kS * Math.signum(refVel) +
+                    pidOutput = PADDLE_PID_COEFFS.kS * Math.signum(refVel) +
                             PADDLE_SHOOT_PID_COEFFS.kV * refVel +
                             PADDLE_SHOOT_PID_COEFFS.kA * refAcc +
                             PADDLE_SHOOT_PID_COEFFS.kP * velError +
