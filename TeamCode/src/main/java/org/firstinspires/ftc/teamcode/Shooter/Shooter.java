@@ -122,7 +122,7 @@ public class Shooter {
      */
     public void setShootProfile() {
         // fill with if statements
-        paddle.setShootVelocity(2000);
+        paddle.setShootVelocity(Paddle.shootVelocity);
         hood.setPos(0.15);
         elevator.goToPos(0);
     }
@@ -133,12 +133,12 @@ public class Shooter {
      * @param numNectar number of nectar in sleeve
      */
     public void setShootProfile(double numPollen, double numNectar) {
-        paddle.setShootVelocity(2000);
+        paddle.setShootVelocity(Paddle.shootVelocity);
         hood.setPos(0.22);
         elevator.goToPos(0);
 
         if(numPollen == 3) {
-            paddle.setShootVelocity(2300);
+            paddle.setShootVelocity(Paddle.shootVelocity);
             hood.setPos(0.1);
             elevator.toggleTopPos();
         }
@@ -151,7 +151,7 @@ public class Shooter {
      * @param pose robot pose
      */
     public void setShootProfile(double numPollen, double numNectar, double pose) {
-        paddle.setShootVelocity(2000);
+        paddle.setShootVelocity(Paddle.shootVelocity);
         hood.setPos(0.22);
         elevator.goToPos(0);
     }
