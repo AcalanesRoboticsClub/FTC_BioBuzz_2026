@@ -151,6 +151,10 @@ public class Elevator {
 //        elevatorMotor.setDirection(DcMotor.Direction.REVERSE);
     }
 
+    public void resetElevatorTimer() {
+        elevator_motion_timer.reset();
+    }
+
     /**
      * Sets hold state, where elevator holds current position
      */
@@ -201,7 +205,7 @@ public class Elevator {
     /**
      * @return true if elevator is up
      */
-    public static boolean elevatorIsUp() {
+    public boolean elevatorIsUp() {
         return elevatorisUp;
     }
 

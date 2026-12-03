@@ -206,6 +206,9 @@ public class Robot {
                 setLed(backgroundColor);
             }
         }
+        else if (cycleTime > 1 + timeForPollen && cycleTime < 1.5 + timeForPollen) {
+            setLed(backgroundColor);
+        }
         else if (cycleTime > 1.5 + timeForPollen && cycleTime < 1.5 + timeForPollen + timeForNectar && timeForNectar > 0.1) {
             double timeInStage = cycleTime - 0.5 - timeForPollen;
             double timeInCurrentStep = timeInStage % timeToBlink;
@@ -256,6 +259,7 @@ public class Robot {
 //        packet.put("kP", Paddle.PID_COEFFS.kP);
 //        packet.put("kI", Paddle.PID_COEFFS.kI);
 //        packet.put("kD", Paddle.PID_COEFFS.kD);
+        packet.put("Alliance Color", HandoffPoseStorage.alliance_color);
         packet.put("FLOWER MODE", shooter.isFlowerMode());
 
         // Loop time (measured in beginLoop), to check the control loop rate on FTC Dashboard

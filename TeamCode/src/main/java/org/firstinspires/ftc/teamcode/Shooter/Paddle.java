@@ -18,6 +18,7 @@ import org.firstinspires.ftc.robotcore.external.navigation.CurrentUnit;
 public class Paddle {
     DcMotorEx paddleMotor;
 
+    public static double VOLTAGE_SCALE_FACTOR = 1.15;
     final double NUDGE_ZERO_AMOUNT = 1;
     double paddleZeroPos = 0.0;
 
@@ -77,19 +78,20 @@ public class Paddle {
     public static double LAUNCH_VEL_FILTER_TAU_S = 0.03;
     ElapsedTime shootTimer = new ElapsedTime();
     double shootDist = 0;
-    public static double shootVelocity = 1800;
-    public double profileShootVelocity = 1800; // during shot profile keep target velocity constant
+    public static double shootVelocity = 1700;
+    public double profileShootVelocity = 1700; // during shot profile keep target velocity constant
 
     // PID TUNING COEFFICIENTS
     @Config
     public static class PADDLE_PID_COEFFS {
-        public static double kS = 0.0605; // (Vup - Vdown)/2     0.0546
+        public static double kS = 0.06; // 0.0605       (Vup - Vdown)/2     0.0546
         public static double kV = 0.00016; // 0.0002
         public static double kA = 0.00004; // 0.00006
         public static double kP = 0.0002; // 0.0001
         public static double kI = 0;
         public static double kD = 0; // 0.00001
-        public static double kG = 0.0275; // (0.088 - 0.033)/2         (0.0979-0.011)/2,    0.04345   (Vup + Vdown)/2
+        public static double kG = 0.027; // (0.088 - 0.033)/2 = 0.0275        (0.0979-0.011)/2,    0.04345   (Vup + Vdown)/2
+        // 0.087 - 0.033
         public static double KP_POS = 0.002; // 0.003
         public static double KP_HOLD_POS = 0.006; // 0.008
     }
@@ -102,9 +104,9 @@ public class Paddle {
         public static double kD = 0.0000;
         public static double KP_POS = 0.0002;
         public static double KP_HOLD_POS = 0;
-        public static double kLOAD_POLLEN = 0.19;  // extra constant to account for game objects
+        public static double kLOAD_POLLEN = 0.137;  // extra constant to account for game objects
         // 0.19?
-        public static double kLOAD_NECTAR = 0.25;  // extra constant to account for game objects
+        public static double kLOAD_NECTAR = 0.35;  // extra constant to account for game objects
     }
     @Config
     public static class PADDLE_FLOWER_PID_COEFFS {
@@ -568,7 +570,7 @@ public class Paddle {
         // Uses the slow voltage saved when the current profile started, so it is constant for a shot
         voltScale = 1.0;
         if (VOLT_COMP_ENABLED) {
-            voltScale = Math.max(VOLT_SCALE_MIN, Math.min(VOLT_SCALE_MAX, VOLT_NOMINAL / savedVoltage));
+            voltScale = Math.max(VOLT_SCALE_MIN, 1 - (1 - Math.min(VOLT_SCALE_MAX, VOLT_NOMINAL / savedVoltage))/VOLTAGE_SCALE_FACTOR);
         }
         pidOutput *= voltScale;
         pidOutput = Math.max(-1, Math.min(1, pidOutput));
