@@ -11,18 +11,26 @@ import static com.pedropathing.ivy.commands.Commands.*;
 import static com.pedropathing.ivy.Scheduler.schedule;
 import static com.pedropathing.ivy.groups.Groups.sequential;
 import static com.pedropathing.ivy.pedro.PedroCommands.follow;
-import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
+
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 
-import org.firstinspires.ftc.teamcode.Shooter.Paddle;
 import org.firstinspires.ftc.teamcode.Shooter.Shooter;
 
-public class autoTesting extends LinearOpMode {
+public abstract class auto2tip extends LinearOpMode {
 
     private Follower follower;
     private Robot robot;
 
-    protected PoseFactory poseFactory = PoseFactory.degrees();
+    // Each alliance's OpMode returns its color here. It is called while the poses below are being
+    // built, before the subclass's own fields exist, so it must only return a constant.
+    protected abstract HandoffPoseStorage.ALLIANCE allianceColor();
+
+    // These two must stay above the poses: Java runs field initializers from top to bottom.
+    // Poses are written for blue; red mirrors them across the field.
+    private final HandoffPoseStorage.ALLIANCE alliance = allianceColor();
+    protected final PoseFactory poseFactory = (alliance == HandoffPoseStorage.ALLIANCE.RED)
+            ? PoseFactory.degrees().mirrorX(70.25)
+            : PoseFactory.degrees();
 
     private final Pose start = poseFactory.of(82.915, 131.2598, -90);
     private final Pose moveToGarden = poseFactory.of(128.0973, 112.8543, 90);
@@ -49,7 +57,7 @@ public class autoTesting extends LinearOpMode {
                 waitMs(500), // ensure robot deployment
 
                 // Launch 4 preloaded pollen
-                instant(() -> robot.shooter.setShootProfile(3, 0)),
+                instant(() -> robot.shooter.setShootProfile(4, 0)),
                 waitMs(800), // allow elevator to rise
                 instant(() -> robot.shooter.paddle.toggleShoot()),
                 waitMs(2500), // wait during launch
@@ -66,7 +74,7 @@ public class autoTesting extends LinearOpMode {
                 instant(() -> robot.intake.rest()), // Stop intake
 
                 // Launch 4 pollen
-                instant(() -> robot.shooter.setShootProfile(3, 0)),
+                instant(() -> robot.shooter.setShootProfile(4, 0)),
                 waitMs(800), // allow elevator to rise
                 instant(() -> robot.shooter.paddle.toggleShoot()),
                 waitMs(2500), // wait during launch
@@ -132,5 +140,7 @@ public class autoTesting extends LinearOpMode {
         return Paths.curve(parkStart, parkControl1, park).linear(parkStart, park);
     }
 
-    public void storeAllianceColor() {}; // will be overridden via inhertiance for diff colors
+    public void storeAllianceColor() { // Store color for teleop
+        HandoffPoseStorage.alliance_color = alliance;
+    }
 }
