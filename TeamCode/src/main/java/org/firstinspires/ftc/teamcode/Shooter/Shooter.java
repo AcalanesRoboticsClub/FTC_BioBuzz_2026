@@ -23,7 +23,7 @@ public class Shooter {
     public static double numPollen = 0;
     public static double numNectar = 0;
 
-    double timeToElevatorDown = 4;
+    double timeToElevatorDown = 1.25;
     boolean elevatorDeployed = false;
 
     ShotTree tree;
@@ -38,6 +38,7 @@ public class Shooter {
      * At the start of the match, moves elevator slightly upward
      */
     public void deploy() {
+        elevator.resetElevatorTimer();
         elevator.goToPos(3);
     }
 
@@ -101,14 +102,6 @@ public class Shooter {
         if (hood_state == HOOD_STATE.DEC_SMALL) { // decrements by a small amount
             hood.decPosition_small();
         }
-//            if (state == HOOD_STATE.MIDHIGH) {
-////                shooter.hood.hoodShoot();
-//                shooter.hood.hoodShootMidHigh();
-//            }
-//            if (state == HOOD_STATE.MIDLOW) {
-////                shooter.hood.hoodFlower();
-//                shooter.hood.hoodShootMidLow();
-//            }
         if (hood_state == HOOD_STATE.INC) { // increments by a large amount
             hood.incPosition();
         }
@@ -121,10 +114,34 @@ public class Shooter {
      * Sets the paddle, hood, and elevator to shooting positions/velocities given numPollen and numNectar
      */
     public void setShootProfile() {
-        // fill with if statements
-        paddle.setShootVelocity(2000);
-        hood.setPos(0.15);
-        elevator.goToPos(0);
+        if(numPollen == 1 || numPollen == 2) {
+            paddle.setShootVelocity(1800);
+            hood.setPos(0.19);
+            elevator.toggleTopPos();
+        }
+        else if(numPollen == 3) {
+            paddle.setShootVelocity(2000);
+            hood.setPos(0.17);
+            elevator.toggleTopPos();
+        }
+        else if(numPollen == 4) {
+            paddle.setShootVelocity(2000);
+            hood.setPos(0.07);
+            elevator.toggleTopPos();
+        }
+        else if (numNectar == 1) {
+            paddle.setShootVelocity(1600);
+            hood.setPos(0.11);
+            elevator.toggleTopPos();
+        }
+        else if (numNectar == 2) {
+            paddle.setShootVelocity(1900);
+            hood.setPos(0.1);
+            elevator.toggleTopPos();
+        }
+        else {
+            paddle.setShootVelocity(Paddle.shootVelocity);
+        }
     }
 
     /**
@@ -133,14 +150,33 @@ public class Shooter {
      * @param numNectar number of nectar in sleeve
      */
     public void setShootProfile(double numPollen, double numNectar) {
-        paddle.setShootVelocity(2000);
-        hood.setPos(0.22);
-        elevator.goToPos(0);
-
-        if(numPollen == 3) {
-            paddle.setShootVelocity(2300);
+        if(numPollen == 1 || numPollen == 2) {
+            paddle.setShootVelocity(1800);
+            hood.setPos(0.19);
+            elevator.toggleTopPos();
+        }
+        else if(numPollen == 3) {
+            paddle.setShootVelocity(2000);
+            hood.setPos(0.17);
+            elevator.toggleTopPos();
+        }
+        else if(numPollen == 4) {
+            paddle.setShootVelocity(2000);
+            hood.setPos(0.07);
+            elevator.toggleTopPos();
+        }
+        else if (numNectar == 1) {
+            paddle.setShootVelocity(1600);
+            hood.setPos(0.11);
+            elevator.toggleTopPos();
+        }
+        else if (numNectar == 2) {
+            paddle.setShootVelocity(1900);
             hood.setPos(0.1);
             elevator.toggleTopPos();
+        }
+        else {
+            paddle.setShootVelocity(Paddle.shootVelocity);
         }
     }
 
@@ -151,7 +187,7 @@ public class Shooter {
      * @param pose robot pose
      */
     public void setShootProfile(double numPollen, double numNectar, double pose) {
-        paddle.setShootVelocity(2000);
+        paddle.setShootVelocity(Paddle.shootVelocity);
         hood.setPos(0.22);
         elevator.goToPos(0);
     }
@@ -178,7 +214,7 @@ public class Shooter {
 
         // If initial delay is over, run the paddle
         if (runPaddle) {
-            paddle.updatePaddle(dt, volts, !elevator.hitBottom());
+            paddle.updatePaddle(dt, volts, Elevator.elevatorisUp);
         }
 
         // When elevator is moving down, move paddle to normal resting position

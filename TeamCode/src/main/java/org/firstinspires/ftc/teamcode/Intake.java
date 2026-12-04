@@ -16,6 +16,7 @@ public class Intake {
     boolean overrideIntake = false;
     enum STATE {REST, INTAKE, FORCE_INTAKE, SPIT};
     STATE intakeToggle = STATE.REST;
+    Helpers.OutputCache powerCache = new Helpers.OutputCache(); // skips unchanged power writes
 
     public Intake(HardwareMap hardwareMap) {
         intakeMotor = hardwareMap.get(DcMotor.class, "intakeMotor");
@@ -36,17 +37,27 @@ public class Intake {
 
     public void updateIntake() {
         if (intakeToggle == STATE.SPIT) {
-            intakeMotor.setPower(-1);
+            setIntakePower(-1);
             intakeToggle = STATE.REST;
         }
         else if (Elevator.elevatorisUp && intakeToggle != STATE.FORCE_INTAKE) {
-            intakeMotor.setPower(0);
+            setIntakePower(0);
         }
         else if (intakeToggle == STATE.INTAKE || intakeToggle == STATE.FORCE_INTAKE) {
-            intakeMotor.setPower(1);
+            setIntakePower(1);
         }
         else {
-            intakeMotor.setPower(0);
+            setIntakePower(0);
+        }
+    }
+
+    /**
+     * Sends intake power only when it changes (and on a periodic refresh)
+     * @param power power to set
+     */
+    private void setIntakePower(double power) {
+        if (powerCache.shouldWrite(power)) {
+            intakeMotor.setPower(power);
         }
     }
 

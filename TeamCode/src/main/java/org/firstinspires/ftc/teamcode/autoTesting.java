@@ -98,6 +98,7 @@ public class autoTesting extends LinearOpMode {
         schedule(autoRoutine());
 
         while (opModeIsActive()) {
+            robot.beginLoop(); // must be first: clears the bulk cache before any hardware read this loop
             follower.update();
             Scheduler.execute();
             robot.update();
