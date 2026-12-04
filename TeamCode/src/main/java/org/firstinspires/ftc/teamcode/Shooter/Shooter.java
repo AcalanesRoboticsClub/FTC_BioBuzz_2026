@@ -102,14 +102,6 @@ public class Shooter {
         if (hood_state == HOOD_STATE.DEC_SMALL) { // decrements by a small amount
             hood.decPosition_small();
         }
-//            if (state == HOOD_STATE.MIDHIGH) {
-////                shooter.hood.hoodShoot();
-//                shooter.hood.hoodShootMidHigh();
-//            }
-//            if (state == HOOD_STATE.MIDLOW) {
-////                shooter.hood.hoodFlower();
-//                shooter.hood.hoodShootMidLow();
-//            }
         if (hood_state == HOOD_STATE.INC) { // increments by a large amount
             hood.incPosition();
         }
@@ -123,13 +115,28 @@ public class Shooter {
      */
     public void setShootProfile() {
         if(numPollen == 1 || numPollen == 2) {
-            paddle.setShootVelocity(1600);
-            hood.setPos(0.18);
+            paddle.setShootVelocity(1800);
+            hood.setPos(0.19);
+            elevator.toggleTopPos();
+        }
+        else if(numPollen == 3) {
+            paddle.setShootVelocity(2000);
+            hood.setPos(0.17);
+            elevator.toggleTopPos();
+        }
+        else if(numPollen == 4) {
+            paddle.setShootVelocity(2000);
+            hood.setPos(0.07);
             elevator.toggleTopPos();
         }
         else if (numNectar == 1) {
             paddle.setShootVelocity(1600);
             hood.setPos(0.11);
+            elevator.toggleTopPos();
+        }
+        else if (numNectar == 2) {
+            paddle.setShootVelocity(1900);
+            hood.setPos(0.1);
             elevator.toggleTopPos();
         }
         else {
@@ -143,18 +150,29 @@ public class Shooter {
      * @param numNectar number of nectar in sleeve
      */
     public void setShootProfile(double numPollen, double numNectar) {
-//        paddle.setShootVelocity(Paddle.shootVelocity);
-//        hood.setPos(0.22);
-//        elevator.goToPos(0);
-
         if(numPollen == 1 || numPollen == 2) {
-            paddle.setShootVelocity(1600);
-            hood.setPos(0.18);
+            paddle.setShootVelocity(1800);
+            hood.setPos(0.19);
+            elevator.toggleTopPos();
+        }
+        else if(numPollen == 3) {
+            paddle.setShootVelocity(2000);
+            hood.setPos(0.17);
+            elevator.toggleTopPos();
+        }
+        else if(numPollen == 4) {
+            paddle.setShootVelocity(2000);
+            hood.setPos(0.07);
             elevator.toggleTopPos();
         }
         else if (numNectar == 1) {
             paddle.setShootVelocity(1600);
             hood.setPos(0.11);
+            elevator.toggleTopPos();
+        }
+        else if (numNectar == 2) {
+            paddle.setShootVelocity(1900);
+            hood.setPos(0.1);
             elevator.toggleTopPos();
         }
         else {
