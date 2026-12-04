@@ -111,6 +111,17 @@ public class Shooter {
     }
 
     /**
+     * Sets a preset for shooting (for comp 2)
+     * @param numPollen number of pollen
+     * @param numNectar number of nectar
+     */
+    public void setPreset(double numPollen, double numNectar) {
+        Shooter.numPollen = numPollen;
+        Shooter.numNectar = numNectar;
+        setShootProfile();
+    }
+
+    /**
      * Sets the paddle, hood, and elevator to shooting positions/velocities given numPollen and numNectar
      */
     public void setShootProfile() {
@@ -201,6 +212,14 @@ public class Shooter {
      * @param runPaddle if true, paddle runs
      */
     public void updateShooter(double dt, double volts, boolean runPaddle) {
+        // Move elevator down after it moves slightly up on deploy
+//        if (timeToElevatorDown < 0 && !elevatorDeployed) {
+//            elevator.toggleBottomPos();
+//            elevatorDeployed = true;
+//        }
+//        else if (!elevatorDeployed) {
+//            timeToElevatorDown -= dt;
+//        }
 
         // Update hood and elevator
         hood.updateHood();
