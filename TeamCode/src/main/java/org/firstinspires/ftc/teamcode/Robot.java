@@ -185,19 +185,16 @@ public class Robot {
         // number yellow blinks - pollen
         // number blue blinks - nectar
         // number red blinks - nectar
-        double backgroundColor = 0; // off - shoot
-//        if (shooter.isFlowerMode()) {
-//            backgroundColor = 0.0; // green - flower
-//        }
+        double backgroundColor = 0.1; // off (slightly higher than 0.0 to prevent glitching to white)
         double cycleTime = patternTimer.seconds();
         double timeToBlink = 0.25;
         double timeForPollen = Shooter.numPollen * timeToBlink;
         double timeForNectar = Shooter.numNectar * timeToBlink;
-        if (cycleTime < 1) {
+        if (cycleTime <= 1) {
             setLed(backgroundColor);
         }
-        else if (cycleTime > 1 && cycleTime < 1 + timeForPollen && timeForPollen > 0.1) {
-            double timeInStage = cycleTime - 0.5;
+        else if (cycleTime > 1 && cycleTime <= 1 + timeForPollen && timeForPollen > 0.1) {
+            double timeInStage = cycleTime - 1;
             double timeInCurrentStep = timeInStage % timeToBlink;
 
             if (timeInCurrentStep < timeToBlink / 2.0) {
@@ -206,16 +203,16 @@ public class Robot {
                 setLed(backgroundColor);
             }
         }
-        else if (cycleTime > 1 + timeForPollen && cycleTime < 1.5 + timeForPollen) {
+        else if (cycleTime > 1 + timeForPollen && cycleTime <= 1.5 + timeForPollen) {
             setLed(backgroundColor);
         }
-        else if (cycleTime > 1.5 + timeForPollen && cycleTime < 1.5 + timeForPollen + timeForNectar && timeForNectar > 0.1) {
-            double timeInStage = cycleTime - 0.5 - timeForPollen;
+        else if (cycleTime > 1.5 + timeForPollen && cycleTime <= 1.5 + timeForPollen + timeForNectar && timeForNectar > 0.1) {
+            double timeInStage = cycleTime - 1.5 - timeForPollen;
             double timeInCurrentStep = timeInStage % timeToBlink;
 
             if (timeInCurrentStep < timeToBlink / 2.0) {
                 if (HandoffPoseStorage.alliance_color == HandoffPoseStorage.ALLIANCE.BLUE) {
-                    setLed(0.611);
+                    setLed(0.58);
                 }
                 if (HandoffPoseStorage.alliance_color == HandoffPoseStorage.ALLIANCE.RED) {
                     setLed(0.277);
