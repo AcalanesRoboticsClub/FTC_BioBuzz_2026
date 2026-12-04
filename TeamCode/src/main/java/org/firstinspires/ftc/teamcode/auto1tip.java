@@ -34,11 +34,11 @@ public abstract class auto1tip extends LinearOpMode {
 
     private final Pose start = poseFactory.of(84.9961, 131.0541, 90);
     private final Pose moveToHive = poseFactory.of(85, 123, -89.9724);
-    private final Pose moveToGardenStart = poseFactory.of(85, 123, -90);
-    private final Pose moveToGarden = poseFactory.of(128.0973, 112.8543, 90);
-    private final Pose moveToGardenControl1 = poseFactory.of(82.916, 104.1176, 0);
+    private final Pose moveToGarden = poseFactory.of(127.5, 107.5066, 90);
+    private final Pose moveToGardenControl1 = poseFactory.of(85, 106.0935, 0);
     private final Pose moveToGardenControl2 = poseFactory.of(113.9938, 99.5902, 0);
-    private final Pose pickupFromGardenStart = poseFactory.of(128.0973, 112.8543, 90);
+    private final Pose moveToGardenControl3 = poseFactory.of(127.5, 101.4394, 0);
+    private final Pose pickupFromGardenStart = poseFactory.of(127.5, 107.5066, 90);
     private final Pose pickupFromGarden = poseFactory.of(132.2973, 130.194, 90);
     private final Pose awayFromGarden = poseFactory.of(130.8804, 124.7896, 90);
     private final Pose moveToHive2Start = poseFactory.of(130.8804, 124.7896, 90);
@@ -99,8 +99,10 @@ public abstract class auto1tip extends LinearOpMode {
     public void runOpMode() {
         Scheduler.reset();
         follower = PedroConstants.create(hardwareMap);
+        robot = new Robot(hardwareMap);
         follower.setPose(start);
         follower.update();
+
 
         waitForStart();
         schedule(autoRoutine());
@@ -108,6 +110,7 @@ public abstract class auto1tip extends LinearOpMode {
         while (opModeIsActive()) {
             follower.update();
             Scheduler.execute();
+            robot.update();
 
             telemetry.addData("x", follower.pose().x());
             telemetry.addData("y", follower.pose().y());
@@ -127,7 +130,7 @@ public abstract class auto1tip extends LinearOpMode {
     }
 
     public Path moveToGarden() {
-        return Paths.curve(moveToGardenStart, moveToGardenControl1, moveToGardenControl2, moveToGarden).linear(moveToGardenStart, moveToGarden);
+        return Paths.curve(moveToHive, moveToGardenControl1, moveToGardenControl2, moveToGardenControl3, moveToGarden).tangent();
     }
 
     public Path pickupFromGarden() {
