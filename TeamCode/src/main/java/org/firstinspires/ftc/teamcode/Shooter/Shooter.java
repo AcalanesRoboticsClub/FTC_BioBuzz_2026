@@ -150,6 +150,8 @@ public class Shooter {
      * @param numNectar number of nectar in sleeve
      */
     public void setShootProfile(double numPollen, double numNectar) {
+        Shooter.numPollen = numPollen;
+        Shooter.numNectar = numNectar;
         if(numPollen == 1 || numPollen == 2) {
             paddle.setShootVelocity(1800);
             hood.setPos(0.19);
@@ -199,14 +201,6 @@ public class Shooter {
      * @param runPaddle if true, paddle runs
      */
     public void updateShooter(double dt, double volts, boolean runPaddle) {
-        // Move elevator down after it moves slightly up on deploy
-        if (timeToElevatorDown < 0 && !elevatorDeployed) {
-            elevator.toggleBottomPos();
-            elevatorDeployed = true;
-        }
-        else if (!elevatorDeployed) {
-            timeToElevatorDown -= dt;
-        }
 
         // Update hood and elevator
         hood.updateHood();
