@@ -142,7 +142,7 @@ public class Shooter {
         }
         else if (numNectar == 1) {
             paddle.setShootVelocity(1600);
-            hood.setPos(0.11);
+            hood.setPos(0.13);
             elevator.toggleTopPos();
         }
         else if (numNectar == 2) {
@@ -163,34 +163,7 @@ public class Shooter {
     public void setShootProfile(double numPollen, double numNectar) {
         Shooter.numPollen = numPollen;
         Shooter.numNectar = numNectar;
-        if(numPollen == 1 || numPollen == 2) {
-            paddle.setShootVelocity(1800);
-            hood.setPos(0.19);
-            elevator.toggleTopPos();
-        }
-        else if(numPollen == 3) {
-            paddle.setShootVelocity(2000);
-            hood.setPos(0.17);
-            elevator.toggleTopPos();
-        }
-        else if(numPollen == 4) {
-            paddle.setShootVelocity(2000);
-            hood.setPos(0.07);
-            elevator.toggleTopPos();
-        }
-        else if (numNectar == 1) {
-            paddle.setShootVelocity(1600);
-            hood.setPos(0.11);
-            elevator.toggleTopPos();
-        }
-        else if (numNectar == 2) {
-            paddle.setShootVelocity(1900);
-            hood.setPos(0.1);
-            elevator.toggleTopPos();
-        }
-        else {
-            paddle.setShootVelocity(Paddle.shootVelocity);
-        }
+        setShootProfile();
     }
 
     /**
@@ -203,6 +176,14 @@ public class Shooter {
         paddle.setShootVelocity(Paddle.shootVelocity);
         hood.setPos(0.22);
         elevator.goToPos(0);
+    }
+
+    /**
+     * Starts shoot
+     */
+    public void shoot() {
+        setShootProfile();
+        paddle.toggleShoot();
     }
 
     /**
