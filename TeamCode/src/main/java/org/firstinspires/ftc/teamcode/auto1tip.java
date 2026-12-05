@@ -59,7 +59,7 @@ public abstract class auto1tip extends LinearOpMode {
                 follow(follower, moveToHive()), // move forward 8 inches
                 waitMs(1000), // push back any balls that fell out
 
-                // Launch 4 preloaded pollen
+                // Launch 3 preloaded pollen
                 instant(() -> robot.shooter.setShootProfile(3, 0)),
                 waitMs(800), // allow elevator to rise
                 instant(() -> robot.shooter.paddle.toggleShoot()),
@@ -68,7 +68,7 @@ public abstract class auto1tip extends LinearOpMode {
                 instant(() -> robot.shooter.elevator.toggleBottomPos()),
 
 
-                // Intake 4 new pollen from garden
+                // Intake 3 new pollen from garden
                 follow(follower, moveToGarden()),
                 instant(() -> robot.intake.toggle()), // Enable intake
                 follow(follower, pickupFromGarden()),
@@ -122,7 +122,6 @@ public abstract class auto1tip extends LinearOpMode {
             telemetry.addData("x", follower.pose().x());
             telemetry.addData("y", follower.pose().y());
             telemetry.addData("heading", follower.pose().heading());
-            telemetry.addData("flower", robot.shooter.isFlowerMode());
 
             if (follower.currentPath() != null) {
                 telemetry.addData("Current path distance remaining", follower.distanceToEndpoint());
