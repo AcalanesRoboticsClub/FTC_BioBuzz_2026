@@ -32,7 +32,7 @@ public abstract class auto1tip extends LinearOpMode {
             ? PoseFactory.degrees().mirrorY(70.25).mirrorX(70.25)
             : PoseFactory.degrees();
 
-    private final Pose start = poseFactory.of(84.9749, 131.0753, 270);
+    private final Pose start = poseFactory.of(84.9954, 131.0753, 270);
     private final Pose moveToHive = poseFactory.of(85, 123, 270);
     private final Pose moveToGarden = poseFactory.of(127.5, 107.5066, 90);
     private final Pose moveToGardenControl1 = poseFactory.of(85, 106.0935, 0);
@@ -44,7 +44,7 @@ public abstract class auto1tip extends LinearOpMode {
     private final Pose moveToHive2Start = poseFactory.of(130.8804, 124.7896, 90);
     private final Pose moveToHive2 = poseFactory.of(85.3035, 123.1265, 270);
     private final Pose parkStart = poseFactory.of(85.3035, 123.1265, 270);
-    private final Pose park = poseFactory.of(127.8402, 45.7123, 180);
+    private final Pose park = poseFactory.of(127.6074, 49.6292, 180);
     private final Pose parkControl1 = poseFactory.of(130.8949, 95.4721, 0);
 
     // Autonomous routine
