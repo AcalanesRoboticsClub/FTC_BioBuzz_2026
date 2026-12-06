@@ -162,21 +162,26 @@ public class TeleOP extends LinearOpMode {
             }
 
             if (gamepad1.bWasPressed() || gamepad2.bWasPressed()) {
-                robot.shooter.paddle.toggleShoot();
+                robot.shooter.shoot();
             }
-//            if (gamepad2.dpadRightWasPressed()) {
-//                robot.shooter.launcher.shiftZeroPositionForward();
-//            }
-//            if (gamepad2.dpadLeftWasPressed()) {
-//                robot.shooter.launcher.shiftZeroPositionBackward();
-//            }
+
+            if (gamepad2.x && gamepad2.dpadRightWasPressed()) {
+                robot.shooter.paddle.shiftZeroPositionForward();
+            }
+            if (gamepad2.x && gamepad2.dpadLeftWasPressed()) {
+                robot.shooter.paddle.shiftZeroPositionBackward();
+            }
+            if (gamepad2.x && gamepad2.dpadUpWasPressed()) {
+                robot.shooter.paddle.resetZero();
+            }
+
 //            telemetry.addData("Launch state: ", shooter.launcher.getCurrentState());
 
-            if (gamepad2.backWasPressed() || gamepad1.backWasPressed()) {
-                robot.shooter.paddle.shootState();
-            }
+//            if (gamepad2.backWasPressed() || gamepad1.backWasPressed()) {
+//                robot.shooter.paddle.shootState();
+//            }
 
-            if (gamepad1.aWasPressed() || gamepad2.aWasPressed()) {
+            if (gamepad1.aWasPressed()) {
                 robot.intake.toggle();
             }
 //            if (gamepad2.aWasPressed()) {
@@ -185,11 +190,12 @@ public class TeleOP extends LinearOpMode {
 //            if (gamepad1.x || gamepad2.x) {
 //                robot.intake.spit();
 //            }
-            if (gamepad1.xWasPressed() || gamepad2.xWasPressed()) {
-                robot.shooter.paddle.toggleShoot();
+            if (gamepad1.x) {
+                robot.intake.spit();
             }
-            if (gamepad1.back || gamepad2.back) {
-                robot.shooter.paddle.spit();
+            if (gamepad2.backWasPressed()) {
+                robot.shooter.paddle.forceShoot();
+//                robot.shooter.paddle.spit();
             }
 
 //            if (gamepad2.xWasPressed()) {
@@ -197,46 +203,38 @@ public class TeleOP extends LinearOpMode {
 //            }
 
             // presets, will eventually also change elevator/launcher
-            if (gamepad1.dpadUpWasPressed()) {
-                robot.shooter.changeHoodPos(Shooter.HOOD_STATE.HIGH);
-            }
-            if (gamepad1.dpadDownWasPressed()) {
-                robot.shooter.changeHoodPos(Shooter.HOOD_STATE.LOW);
-            }
-//            if (gamepad1.dpadLeftWasPressed()) {
-////                shooter.hood.hoodShoot();
-//                shooter.hood.hoodShootMidHigh();
+//            if (gamepad1.dpadUpWasPressed()) {
+//                robot.shooter.changeHoodPos(Shooter.HOOD_STATE.HIGH);
 //            }
-//            if (gamepad1.dpadRightWasPressed()) {
-////                shooter.hood.hoodFlower();
-//                shooter.hood.hoodShootMidLow();
+//            if (gamepad1.dpadDownWasPressed()) {
+//                robot.shooter.changeHoodPos(Shooter.HOOD_STATE.LOW);
 //            }
-            if (gamepad2.dpadUpWasPressed()) {
+            if (gamepad2.a && gamepad2.dpadUpWasPressed()) {
                 robot.shooter.changeHoodPos(Shooter.HOOD_STATE.INC_SMALL);
             }
-            if (gamepad2.dpadDownWasPressed()) {
+            if (gamepad2.a && gamepad2.dpadDownWasPressed()) {
                 robot.shooter.changeHoodPos(Shooter.HOOD_STATE.DEC_SMALL);
             }
-            if (gamepad2.dpadRightWasPressed()) {
+            if (gamepad2.a && gamepad2.dpadRightWasPressed()) {
                 robot.shooter.changeHoodPos(Shooter.HOOD_STATE.INC);
             }
-            if (gamepad2.dpadLeftWasPressed()) {
+            if (gamepad2.a && gamepad2.dpadLeftWasPressed()) {
                 robot.shooter.changeHoodPos(Shooter.HOOD_STATE.DEC);
             }
 
-            // Count number of pollen and nectar (control scheme later)
-//            if (gamepad2.dpadUpWasPressed()) {
-//                robot.shooter.incPollen();
-//            }
-//            if (gamepad2.dpadDownWasPressed()) {
-//                robot.shooter.decPollen();
-//            }
-//            if (gamepad2.dpadRightWasPressed()) {
-//                robot.shooter.incNectar();
-//            }
-//            if (gamepad2.dpadLeftWasPressed()) {
-//                robot.shooter.decNectar();
-//            }
+            // Count number of pollen and nectar
+            if (gamepad1.dpadUpWasPressed() || (gamepad2.dpadUpWasPressed() && !gamepad2.a && !gamepad2.x)) {
+                robot.shooter.incPollen();
+            }
+            if (gamepad1.dpadDownWasPressed() || (gamepad2.dpadDownWasPressed() && !gamepad2.a && !gamepad2.x)) {
+                robot.shooter.decPollen();
+            }
+            if (gamepad1.dpadRightWasPressed() || (gamepad2.dpadRightWasPressed() && !gamepad2.a && !gamepad2.x)) {
+                robot.shooter.incNectar();
+            }
+            if (gamepad1.dpadLeftWasPressed() || (gamepad2.dpadLeftWasPressed() && !gamepad2.a && !gamepad2.x)) {
+                robot.shooter.decNectar();
+            }
 
             if (gamepad2.right_trigger > 0.2) {
                 robot.shooter.elevator.manualUp(gamepad2.right_trigger);
@@ -265,6 +263,9 @@ public class TeleOP extends LinearOpMode {
 
             telemetry.addData("Flower state: ", robot.shooter.isFlowerMode());
             telemetry.addData("Hood pos: ", robot.shooter.hood.getPos());
+            telemetry.addData("Launcher pos: ", robot.shooter.paddle.getCurrentAngle());
+            telemetry.addData("NUM POLLEN: ", Shooter.numPollen);
+            telemetry.addData("NUM NECTAR: ", Shooter.numNectar);
             telemetry.addData("Alliance: ", HandoffPoseStorage.alliance_color);
             telemetry.addData("Drive mode: ", driveMode);
             telemetry.update();

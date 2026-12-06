@@ -62,11 +62,11 @@ public class Intake {
     }
 
     public void overrideIntake() {
-        if (overrideIntake) {
-            overrideIntake = false;
+        if (intakeToggle == STATE.FORCE_INTAKE) {
+            intakeToggle = STATE.INTAKE;
         }
         else {
-            overrideIntake = true;
+            intakeToggle = STATE.FORCE_INTAKE;
         }
     }
 

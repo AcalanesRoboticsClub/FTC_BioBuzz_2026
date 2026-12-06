@@ -13,6 +13,7 @@ import com.qualcomm.robotcore.hardware.VoltageSensor;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
 import org.firstinspires.ftc.teamcode.Shooter.Shooter;
+import com.qualcomm.robotcore.hardware.ServoImplEx;
 
 import java.util.List;
 
@@ -30,7 +31,7 @@ public class Robot {
     Intake intake;
     Shooter shooter;
     Flower flower;
-    Servo ledIndicator;
+    ServoImplEx ledIndicator;
 
     // Paddle start delay, counted from deploy(): gives the flower servo time to release the
     // spring-loaded flower before the paddle starts moving.
@@ -86,7 +87,7 @@ public class Robot {
         intake = new Intake(hardwareMap);
         flower = new Flower(hardwareMap);
 
-        ledIndicator = hardwareMap.get(Servo.class, "led");
+        ledIndicator = hardwareMap.get(ServoImplEx.class, "led");
 
         vs = hardwareMap.voltageSensor.iterator().next(); // get battery voltage
         // Read once during init so the first loop never runs on a missing value
@@ -185,42 +186,46 @@ public class Robot {
         // number yellow blinks - pollen
         // number blue blinks - nectar
         // number red blinks - nectar
-        double backgroundColor = 0; // off - shoot
-//        if (shooter.isFlowerMode()) {
-//            backgroundColor = 0.0; // green - flower
-//        }
+        double backgroundColor = 0.1; // off (slightly higher than 0.0 to prevent glitching to white)
         double cycleTime = patternTimer.seconds();
         double timeToBlink = 0.25;
         double timeForPollen = Shooter.numPollen * timeToBlink;
         double timeForNectar = Shooter.numNectar * timeToBlink;
-        if (cycleTime < 1) {
+        if (cycleTime <= 1) {
+//            ledIndicator.setPwmDisable();
             setLed(backgroundColor);
         }
-        else if (cycleTime > 1 && cycleTime < 1 + timeForPollen && timeForPollen > 0.1) {
-            double timeInStage = cycleTime - 0.5;
+        else if (cycleTime > 1 && cycleTime <= 1 + timeForPollen && timeForPollen > 0.1) {
+            double timeInStage = cycleTime - 1;
             double timeInCurrentStep = timeInStage % timeToBlink;
 
             if (timeInCurrentStep < timeToBlink / 2.0) {
+//                ledIndicator.setPwmEnable();
                 setLed(0.333);
             } else {
+//                ledIndicator.setPwmDisable();
                 setLed(backgroundColor);
             }
         }
-        else if (cycleTime > 1 + timeForPollen && cycleTime < 1.5 + timeForPollen) {
+        else if (cycleTime > 1 + timeForPollen && cycleTime <= 1.5 + timeForPollen) {
+//            ledIndicator.setPwmDisable();
             setLed(backgroundColor);
         }
-        else if (cycleTime > 1.5 + timeForPollen && cycleTime < 1.5 + timeForPollen + timeForNectar && timeForNectar > 0.1) {
-            double timeInStage = cycleTime - 0.5 - timeForPollen;
+        else if (cycleTime > 1.5 + timeForPollen && cycleTime <= 1.5 + timeForPollen + timeForNectar && timeForNectar > 0.1) {
+            double timeInStage = cycleTime - 1.5 - timeForPollen;
             double timeInCurrentStep = timeInStage % timeToBlink;
 
             if (timeInCurrentStep < timeToBlink / 2.0) {
                 if (HandoffPoseStorage.alliance_color == HandoffPoseStorage.ALLIANCE.BLUE) {
-                    setLed(0.611);
+//                    ledIndicator.setPwmEnable();
+                    setLed(0.52);
                 }
                 if (HandoffPoseStorage.alliance_color == HandoffPoseStorage.ALLIANCE.RED) {
-                    setLed(0.277);
+//                    ledIndicator.setPwmEnable();
+                    setLed(0.28);
                 }
             } else {
+//                ledIndicator.setPwmDisable();
                 setLed(backgroundColor);
             }
         }

@@ -19,16 +19,16 @@ public class Paddle {
     DcMotorEx paddleMotor;
 
     public static double VOLTAGE_SCALE_FACTOR = 1.15;
-    final double NUDGE_ZERO_AMOUNT = 1;
-    double paddleZeroPos = 0.0;
+    final double NUDGE_ZERO_AMOUNT = 5;
+    double paddleZeroPos = 0.0; // degrees
 
     // Acceleration limit
     static boolean SLEW_PID = false;
     static double SLEW_RATE = 0.15;
 
     // Angle constants
-    final double REST_ANGLE = 270.0; // help guide objects into sleeve
-    final double REST_UP_ANGLE = 300.0; // prevent objects from falling out
+    final double REST_ANGLE = 267.0; // help guide objects into sleeve
+    final double REST_UP_ANGLE = 310.0; // prevent objects from falling out
     final double REST_END_AUTO_ANGLE = 180; // rest in known pos at end of autonomous
     final double SHOOT_POS_ANGLE = 85.0;
     final double FLOWER_POS_ANGLE = 110.0;
@@ -87,13 +87,13 @@ public class Paddle {
         public static double kS = 0.06; // 0.0605       (Vup - Vdown)/2     0.0546
         public static double kV = 0.00016; // 0.0002
         public static double kA = 0.00004; // 0.00006
-        public static double kP = 0.0002; // 0.0001
+        public static double kP = 0.0008; // 0.0001
         public static double kI = 0;
         public static double kD = 0; // 0.00001
         public static double kG = 0.027; // (0.088 - 0.033)/2 = 0.0275        (0.0979-0.011)/2,    0.04345   (Vup + Vdown)/2
         // 0.087 - 0.033
-        public static double KP_POS = 0.002; // 0.003
-        public static double KP_HOLD_POS = 0.006; // 0.008
+        public static double KP_POS = 0.004; // 0.003
+        public static double KP_HOLD_POS = 0.007; // 0.008
     }
     @Config
     public static class PADDLE_SHOOT_PID_COEFFS {
@@ -169,7 +169,7 @@ public class Paddle {
     // 2. Soft start: for the first SHOOT_SOFT_START_S of the shot, power can only rise along a straight
     //    line from the pre-shot power to full power, instead of jumping in one step. 0 turns it off.
     //    A longer soft start lowers the speed at the end of the acceleration, so re-check shot speed.
-    public static double SHOOT_SETTLE_VEL = 30;
+    public static double SHOOT_SETTLE_VEL = 100;
     public static double SHOOT_SETTLE_TIMEOUT_S = 0.15;
     public static double SHOOT_SOFT_START_S = 0.05;
     boolean isShotSettling = false; // wind-up has reached the shoot angle and is settling
@@ -674,6 +674,7 @@ public class Paddle {
     public void shiftZeroPositionBackward() {
         paddleZeroPos -= NUDGE_ZERO_AMOUNT;
     }
+    public void resetZero() { paddleZeroPos = getCurrentAngle(); }
 
     // functions for testing, just move paddle forward or stop it
     public void paddleFoward() {
@@ -699,7 +700,7 @@ public class Paddle {
      * Forces a shoot by skipping to SHOOT state if the position PID doesn't fully complete
      * Changes to SHOOT state and starts profile
      */
-    public void shootState() {
+    public void forceShoot() {
         double currentAngle = getCurrentAngle();
         launch_state = LAUNCH_STATE.SHOOT;
         targetAngle = currentAngle + ((REST_ANGLE - (currentAngle % 360)) % 360.0 + 360);

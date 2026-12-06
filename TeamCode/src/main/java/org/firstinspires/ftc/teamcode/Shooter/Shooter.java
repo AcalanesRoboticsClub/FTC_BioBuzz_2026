@@ -4,6 +4,7 @@ import com.acmerobotics.dashboard.FtcDashboard;
 import com.acmerobotics.dashboard.config.Config;
 import com.acmerobotics.dashboard.telemetry.TelemetryPacket;
 import com.qualcomm.robotcore.hardware.HardwareMap;
+import com.qualcomm.robotcore.util.ElapsedTime;
 
 /*
  * Shooter class holds elevator, hood, and paddle mechanisms
@@ -25,6 +26,8 @@ public class Shooter {
 
     double timeToElevatorDown = 1.25;
     boolean elevatorDeployed = false;
+    ElapsedTime pauseShootTimer = new ElapsedTime();
+    boolean pauseToShoot = false;
 
     ShotTree tree;
 
@@ -111,33 +114,44 @@ public class Shooter {
     }
 
     /**
+     * Sets a preset for shooting (for comp 2)
+     * @param numPollen number of pollen
+     * @param numNectar number of nectar
+     */
+    public void setPreset(double numPollen, double numNectar) {
+        Shooter.numPollen = numPollen;
+        Shooter.numNectar = numNectar;
+        setShootProfile();
+    }
+
+    /**
      * Sets the paddle, hood, and elevator to shooting positions/velocities given numPollen and numNectar
      */
     public void setShootProfile() {
         if(numPollen == 1 || numPollen == 2) {
             paddle.setShootVelocity(1800);
             hood.setPos(0.19);
-            elevator.toggleTopPos();
+//            elevator.toggleTopPos();
         }
         else if(numPollen == 3) {
             paddle.setShootVelocity(2000);
             hood.setPos(0.17);
-            elevator.toggleTopPos();
+//            elevator.toggleTopPos();
         }
         else if(numPollen == 4) {
             paddle.setShootVelocity(2000);
             hood.setPos(0.07);
-            elevator.toggleTopPos();
+//            elevator.toggleTopPos();
         }
         else if (numNectar == 1) {
             paddle.setShootVelocity(1600);
-            hood.setPos(0.11);
-            elevator.toggleTopPos();
+            hood.setPos(0.13);
+//            elevator.toggleTopPos();
         }
         else if (numNectar == 2) {
             paddle.setShootVelocity(1900);
-            hood.setPos(0.1);
-            elevator.toggleTopPos();
+            hood.setPos(0.11);
+//            elevator.toggleTopPos();
         }
         else {
             paddle.setShootVelocity(Paddle.shootVelocity);
@@ -152,34 +166,7 @@ public class Shooter {
     public void setShootProfile(double numPollen, double numNectar) {
         Shooter.numPollen = numPollen;
         Shooter.numNectar = numNectar;
-        if(numPollen == 1 || numPollen == 2) {
-            paddle.setShootVelocity(1800);
-            hood.setPos(0.19);
-            elevator.toggleTopPos();
-        }
-        else if(numPollen == 3) {
-            paddle.setShootVelocity(2000);
-            hood.setPos(0.17);
-            elevator.toggleTopPos();
-        }
-        else if(numPollen == 4) {
-            paddle.setShootVelocity(2000);
-            hood.setPos(0.07);
-            elevator.toggleTopPos();
-        }
-        else if (numNectar == 1) {
-            paddle.setShootVelocity(1600);
-            hood.setPos(0.11);
-            elevator.toggleTopPos();
-        }
-        else if (numNectar == 2) {
-            paddle.setShootVelocity(1900);
-            hood.setPos(0.1);
-            elevator.toggleTopPos();
-        }
-        else {
-            paddle.setShootVelocity(Paddle.shootVelocity);
-        }
+        setShootProfile();
     }
 
     /**
@@ -191,7 +178,21 @@ public class Shooter {
     public void setShootProfile(double numPollen, double numNectar, double pose) {
         paddle.setShootVelocity(Paddle.shootVelocity);
         hood.setPos(0.22);
-        elevator.goToPos(0);
+//        elevator.goToPos(0);
+    }
+
+    /**
+     * Starts shoot
+     */
+    public void shoot() {
+        if (!isFlowerMode() && !pauseToShoot) {
+            setShootProfile();
+            paddle.toggleShoot();
+            pauseShootTimer.reset();
+            pauseToShoot = true;
+        }
+//        paddle.toggleShoot();
+//        pauseToShoot = false;
     }
 
     /**
@@ -201,6 +202,22 @@ public class Shooter {
      * @param runPaddle if true, paddle runs
      */
     public void updateShooter(double dt, double volts, boolean runPaddle) {
+        // Move elevator down after it moves slightly up on deploy
+//        if (timeToElevatorDown < 0 && !elevatorDeployed) {
+//            elevator.toggleBottomPos();
+//            elevatorDeployed = true;
+//        }
+//        else if (!elevatorDeployed) {
+//            timeToElevatorDown -= dt;
+//        }
+
+        // Pause to shoot to let elevator raise
+        if (pauseToShoot && pauseShootTimer.seconds() > 3) {
+//            paddle.toggleShoot();
+            Shooter.numNectar = 0;
+            Shooter.numPollen = 0;
+            pauseToShoot = false;
+        }
 
         // Update hood and elevator
         hood.updateHood();

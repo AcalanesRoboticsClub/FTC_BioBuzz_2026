@@ -29,7 +29,7 @@ public abstract class auto2tip extends LinearOpMode {
     // Poses are written for blue; red mirrors them across the field.
     private final HandoffPoseStorage.ALLIANCE alliance = allianceColor();
     protected final PoseFactory poseFactory = (alliance == HandoffPoseStorage.ALLIANCE.RED)
-            ? PoseFactory.degrees().mirrorX(70.25)
+            ? PoseFactory.degrees().mirrorX(70.25).mirrorY(70.25)
             : PoseFactory.degrees();
 
     private final Pose start = poseFactory.of(82.915, 131.2598, -90);
