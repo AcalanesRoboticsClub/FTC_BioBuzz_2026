@@ -189,6 +189,8 @@ public class Shooter {
             setShootProfile();
             paddle.toggleShoot();
             pauseShootTimer.reset();
+            Shooter.numNectar = 0;
+            Shooter.numPollen = 0;
 //            pauseToShoot = true;
         }
 //        paddle.toggleShoot();
