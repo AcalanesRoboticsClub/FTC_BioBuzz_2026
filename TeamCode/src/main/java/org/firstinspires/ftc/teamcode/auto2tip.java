@@ -29,23 +29,24 @@ public abstract class auto2tip extends LinearOpMode {
     // Poses are written for blue; red mirrors them across the field.
     private final HandoffPoseStorage.ALLIANCE alliance = allianceColor();
     protected final PoseFactory poseFactory = (alliance == HandoffPoseStorage.ALLIANCE.RED)
-            ? PoseFactory.degrees().mirrorX(70.25).mirrorY(70.25)
+            ? PoseFactory.degrees().mirrorY(70.25).mirrorX(70.25)
             : PoseFactory.degrees();
 
-    private final Pose start = poseFactory.of(82.915, 131.2598, -90);
+    private final Pose start = poseFactory.of(84.9621, 131.1585, -90);
     private final Pose moveToGarden = poseFactory.of(128.0973, 112.8543, 90);
-    private final Pose moveToGardenControl1 = poseFactory.of(82.916, 104.1176, 0);
+    private final Pose moveToGardenControl1 = poseFactory.of(84.2319, 113.9588, 0);
     private final Pose moveToGardenControl2 = poseFactory.of(113.9938, 99.5902, 0);
     private final Pose pickupFromGardenStart = poseFactory.of(128.0973, 112.8543, 90);
-    private final Pose pickupFromGarden = poseFactory.of(132.2973, 130.194, 90);
-    private final Pose moveToFarHive = poseFactory.of(82.9964, 15.5145, 89.9694);
-    private final Pose moveToFarHiveControl1 = poseFactory.of(130.1517, 106.7118, 0);
-    private final Pose moveToFarHiveControl2 = poseFactory.of(120.9349, 79.2577, 0);
+    private final Pose pickupFromGarden = poseFactory.of(131.9386, 130.5322, 90);
+    private final Pose moveToFarHive = poseFactory.of(80.9685, 11.0476, 89.1094);
+    private final Pose moveToFarHiveControl1 = poseFactory.of(130.4565, 107.9507, 0);
+    private final Pose moveToFarHiveControl2 = poseFactory.of(115.9612, 79.3878, 0);
     private final Pose moveToFarHiveControl3 = poseFactory.of(128.5202, 31.876, 0);
-    private final Pose moveToFarHiveControl4 = poseFactory.of(83, 22.3397, 0);
-    private final Pose parkStart = poseFactory.of(82.9964, 15.5145, 90);
-    private final Pose park = poseFactory.of(127.7043, 46.225, 180);
-    private final Pose parkControl1 = poseFactory.of(111.1303, 46.4185, 0);
+    private final Pose moveToFarHiveControl4 = poseFactory.of(81.1464, 22.49, 0);
+    private final Pose parkStart = poseFactory.of(80.9685, 11.0476, 90);
+    private final Pose park = poseFactory.of(127.0844, 48.8674, 180);
+    private final Pose parkControl1 = poseFactory.of(87.6729, 31.8048, 0);
+
 
     // Autonomous routine
     public Command autoRoutine() {
@@ -56,13 +57,16 @@ public abstract class auto2tip extends LinearOpMode {
                 instant(() -> robot.deploy()),
                 waitMs(500), // ensure robot deployment
 
-                // Launch 4 preloaded pollen
-                instant(() -> robot.shooter.setShootProfile(4, 0)),
+                // Launch 3 preloaded pollen
+                instant(() -> robot.shooter.setShootProfile(3, 0)),
+                instant(() -> robot.shooter.elevator.toggleTopPos()),
                 waitMs(800), // allow elevator to rise
                 instant(() -> robot.shooter.paddle.toggleShoot()),
                 waitMs(2500), // wait during launch
 
-                // Move to garden and intake the 4 pollen there
+                instant(() -> robot.shooter.elevator.toggleBottomPos()),
+
+                // Move to garden and intake the 3 pollen there
                 follow(follower, moveToGarden()), // Lines up in front of garden
                 instant(() -> robot.intake.toggle()), // Enable intake (matches TeleOP toggle if intake starts in rest)
                 follow(follower, pickupFromGarden()), // Drives into pollen
@@ -73,11 +77,14 @@ public abstract class auto2tip extends LinearOpMode {
                 waitMs(500),
                 instant(() -> robot.intake.rest()), // Stop intake
 
-                // Launch 4 pollen
-                instant(() -> robot.shooter.setShootProfile(4, 0)),
+                // Launch 3 pollen
+                instant(() -> robot.shooter.setShootProfile(3, 0)),
+                instant(() -> robot.shooter.elevator.toggleTopPos()),
                 waitMs(800), // allow elevator to rise
                 instant(() -> robot.shooter.paddle.toggleShoot()),
                 waitMs(2500), // wait during launch
+
+                instant(() -> robot.shooter.elevator.toggleBottomPos()),
 
                 // Park and stow robot as needed
                 follow(follower, park()),
@@ -140,7 +147,8 @@ public abstract class auto2tip extends LinearOpMode {
         return Paths.curve(parkStart, parkControl1, park).linear(parkStart, park);
     }
 
-    public void storeAllianceColor() { // Store color for teleop
+    public void storeAllianceColor() {
+
         HandoffPoseStorage.alliance_color = alliance;
     }
 }

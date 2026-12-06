@@ -29,22 +29,21 @@ public abstract class auto1tip extends LinearOpMode {
     // Poses are written for blue; red mirrors them across the field.
     private final HandoffPoseStorage.ALLIANCE alliance = allianceColor();
     protected final PoseFactory poseFactory = (alliance == HandoffPoseStorage.ALLIANCE.RED)
-            ? PoseFactory.degrees().mirrorX(70.25).mirrorY(70.25)
+            ? PoseFactory.degrees().mirrorY(70.25).mirrorX(70.25)
             : PoseFactory.degrees();
 
-    private final Pose start = poseFactory.of(84.9749, 131.0753, 270);
-    private final Pose moveToHive = poseFactory.of(85, 123, 270);
+    private final Pose start = poseFactory.of(84.9954, 131.0753, 270);
     private final Pose moveToGarden = poseFactory.of(127.5, 107.5066, 90);
     private final Pose moveToGardenControl1 = poseFactory.of(85, 106.0935, 0);
     private final Pose moveToGardenControl2 = poseFactory.of(113.9938, 99.5902, 0);
     private final Pose moveToGardenControl3 = poseFactory.of(127.5, 101.4394, 0);
     private final Pose pickupFromGardenStart = poseFactory.of(127.5, 107.5066, 90);
-    private final Pose pickupFromGarden = poseFactory.of(132.7722, 129.8428, 90);
+    private final Pose pickupFromGarden = poseFactory.of(131.8963, 130.6969, 90);
     private final Pose awayFromGarden = poseFactory.of(130.8804, 124.7896, 90);
     private final Pose moveToHive2Start = poseFactory.of(130.8804, 124.7896, 90);
-    private final Pose moveToHive2 = poseFactory.of(85.3035, 123.1265, 270);
-    private final Pose parkStart = poseFactory.of(85.3035, 123.1265, 270);
-    private final Pose park = poseFactory.of(127.8402, 45.7123, 180);
+    private final Pose moveToHive2 = poseFactory.of(85.1218, 130.9864, 270);
+    private final Pose parkStart = poseFactory.of(85.1218, 130.9864, 270);
+    private final Pose park = poseFactory.of(127.6074, 49.6292, 180);
     private final Pose parkControl1 = poseFactory.of(130.8949, 95.4721, 0);
 
     // Autonomous routine
@@ -54,13 +53,11 @@ public abstract class auto1tip extends LinearOpMode {
 
                 // Deploy Robot at starting pose, goes to elevator top
                 instant(() -> robot.deploy()),
-                waitMs(800), // ensure robot deployment
+                waitMs(500), // ensure robot deployment
 
-                follow(follower, moveToHive()), // move forward 8 inches
-                waitMs(1000), // push back any balls that fell out
-
-                // Launch 4 preloaded pollen
+                // Launch 3 preloaded pollen
                 instant(() -> robot.shooter.setShootProfile(3, 0)),
+                instant(() -> robot.shooter.elevator.toggleTopPos()),
                 waitMs(800), // allow elevator to rise
                 instant(() -> robot.shooter.paddle.toggleShoot()),
                 waitMs(2500), // wait during launch
@@ -68,7 +65,7 @@ public abstract class auto1tip extends LinearOpMode {
                 instant(() -> robot.shooter.elevator.toggleBottomPos()),
 
 
-                // Intake 4 new pollen from garden
+                // Intake 3 new pollen from garden
                 follow(follower, moveToGarden()),
                 instant(() -> robot.intake.toggle()), // Enable intake
                 follow(follower, pickupFromGarden()),
@@ -79,6 +76,7 @@ public abstract class auto1tip extends LinearOpMode {
 
                 // Launch next 4 pollen
                 instant(() -> robot.shooter.setShootProfile(3, 0)),
+                instant(() -> robot.shooter.elevator.toggleTopPos()),
                 instant(() -> robot.intake.rest()), // Stop intake
                 waitMs(800), // allow elevator to rise
                 instant(() -> robot.shooter.paddle.toggleShoot()),
@@ -122,7 +120,6 @@ public abstract class auto1tip extends LinearOpMode {
             telemetry.addData("x", follower.pose().x());
             telemetry.addData("y", follower.pose().y());
             telemetry.addData("heading", follower.pose().heading());
-            telemetry.addData("flower", robot.shooter.isFlowerMode());
 
             if (follower.currentPath() != null) {
                 telemetry.addData("Current path distance remaining", follower.distanceToEndpoint());
@@ -133,12 +130,8 @@ public abstract class auto1tip extends LinearOpMode {
         }
     }
 
-    public Path moveToHive() {
-        return Paths.line(start, moveToHive).constant(moveToHive);
-    }
-
     public Path moveToGarden() {
-        return Paths.curve(moveToHive, moveToGardenControl1, moveToGardenControl2, moveToGardenControl3, moveToGarden).tangent();
+        return Paths.curve(start, moveToGardenControl1, moveToGardenControl2, moveToGardenControl3, moveToGarden).tangent();
     }
 
     public Path pickupFromGarden() {
