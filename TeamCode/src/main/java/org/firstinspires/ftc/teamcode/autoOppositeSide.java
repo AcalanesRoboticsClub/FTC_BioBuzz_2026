@@ -45,6 +45,7 @@ public abstract class autoOppositeSide extends LinearOpMode {
                 // Deploy Robot at starting pose, goes to elevator top
                 instant(() -> robot.deploy()),
                 waitMs(800), // ensure robot deployment
+                instant(() -> robot.shooter.elevator.toggleBottomPos()),
 
                 waitMs(20000), // **WAIT FOR HIVE TIP <---- ADJUST THIS**
 
