@@ -18,7 +18,7 @@ import org.firstinspires.ftc.robotcore.external.navigation.CurrentUnit;
 public class Paddle {
     DcMotorEx paddleMotor;
 
-    public static double VOLTAGE_SCALE_FACTOR = 1.15;
+    public static double VOLTAGE_SCALE_FACTOR = 1.125;
     final double NUDGE_ZERO_AMOUNT = 5;
     double paddleZeroPos = 0.0; // degrees
 
@@ -236,6 +236,9 @@ public class Paddle {
     public double getOutput() { // get power output
         return paddleMotor.getPower();
     }
+    public void setSavedVoltage(double volts) {
+        savedVoltage = volts;
+    }
 
     /*
      * Toggles paddle states
@@ -297,7 +300,7 @@ public class Paddle {
         integral = 0;
         lastError = 0;
         lastTargetAngle = targetAngle;
-        savedVoltage = 12;
+        savedVoltage = 11;
     }
 
     /**
@@ -330,7 +333,6 @@ public class Paddle {
         shootDist = 0; // shoot distance travelled
         profileShootVelocity = shootVelocity;
         shootTimer.reset();
-        savedVoltage = volts;
         shotStartOutput = lastPIDOutput; // soft start ramps up from the power used just before the shot
     }
 
@@ -562,10 +564,11 @@ public class Paddle {
 
             // for rest state once the position gets close lower KP_POS to reduce oscillation
             double pos_const = PADDLE_PID_COEFFS.KP_POS;
-            if (launch_state == LAUNCH_STATE.REST && posError < ANGLE_TOLERANCE_TO_REST) {
+            if ((launch_state == LAUNCH_STATE.REST || launch_state == LAUNCH_STATE.REST_END_AUTO || launch_state == LAUNCH_STATE.REST_ELEVATOR_UP) && posError < ANGLE_TOLERANCE_TO_REST) {
                 pos_const = PADDLE_PID_COEFFS.KP_HOLD_POS;
             }
 
+//            if (launch_state == LAUNCH_STATE)
             pidOutput = PADDLE_PID_COEFFS.kS * Math.signum(refVel) +
                     PADDLE_PID_COEFFS.kV * refVel +
                     PADDLE_PID_COEFFS.kA * refAcc +

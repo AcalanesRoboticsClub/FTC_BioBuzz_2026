@@ -28,10 +28,10 @@ import java.util.List;
 @Config
 public class Robot {
     // Mechanisms
-    Intake intake;
-    Shooter shooter;
-    Flower flower;
-    ServoImplEx ledIndicator;
+    public Intake intake;
+    public Shooter shooter;
+    public Flower flower;
+    public ServoImplEx ledIndicator;
 
     // Paddle start delay, counted from deploy(): gives the flower servo time to release the
     // spring-loaded flower before the paddle starts moving.
