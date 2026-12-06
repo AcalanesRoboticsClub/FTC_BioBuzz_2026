@@ -20,7 +20,7 @@ public class Elevator {
     public static boolean elevatorisUp = false;
     final double MAX_POWER_UP = 0.7;
     final double MAX_POWER_DOWN = -0.08;
-    public static double FLOWER_HEIGHT = 9.1;
+    public static double FLOWER_HEIGHT = 10.4; // 9.2 in reality
     static boolean SLEW_PID = true;
     static double SLEW_RATE = 0.1;
     public static double MAX_HEIGHT = 9.2; // inches
