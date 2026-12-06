@@ -49,6 +49,8 @@ public abstract class autoParkOnly extends LinearOpMode {
 
                 follow(follower, path1()), // park
 
+                instant(() -> robot.shooter.elevator.toggleBottomPos()),
+
                 waitMs(100), // Let robot settle
 
                 instant(() -> robot.shooter.paddle.stowEndAuto()), // Move paddle to known position for teleop

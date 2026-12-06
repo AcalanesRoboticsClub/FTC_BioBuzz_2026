@@ -61,6 +61,7 @@ public abstract class auto1tip extends LinearOpMode {
 
                 // Launch 3 preloaded pollen
                 instant(() -> robot.shooter.setShootProfile(3, 0)),
+                instant(() -> robot.shooter.elevator.toggleTopPos()),
                 waitMs(800), // allow elevator to rise
                 instant(() -> robot.shooter.paddle.toggleShoot()),
                 waitMs(2500), // wait during launch
@@ -79,6 +80,7 @@ public abstract class auto1tip extends LinearOpMode {
 
                 // Launch next 4 pollen
                 instant(() -> robot.shooter.setShootProfile(3, 0)),
+                instant(() -> robot.shooter.elevator.toggleTopPos()),
                 instant(() -> robot.intake.rest()), // Stop intake
                 waitMs(800), // allow elevator to rise
                 instant(() -> robot.shooter.paddle.toggleShoot()),

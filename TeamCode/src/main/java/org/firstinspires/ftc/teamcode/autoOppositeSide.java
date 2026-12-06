@@ -54,6 +54,7 @@ public abstract class autoOppositeSide extends LinearOpMode {
 
                 // Launch 3 preloaded pollen
                 instant(() -> robot.shooter.setShootProfile(3, 0)),
+                instant(() -> robot.shooter.elevator.toggleTopPos()),
                 waitMs(800), // allow elevator to rise
                 instant(() -> robot.shooter.paddle.toggleShoot()),
                 waitMs(2500), // wait during launch
