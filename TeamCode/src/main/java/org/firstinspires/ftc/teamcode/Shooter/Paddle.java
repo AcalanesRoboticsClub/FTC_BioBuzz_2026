@@ -87,7 +87,7 @@ public class Paddle {
         public static double kS = 0.06; // 0.0605       (Vup - Vdown)/2     0.0546
         public static double kV = 0.00016; // 0.0002
         public static double kA = 0.00004; // 0.00006
-        public static double kP = 0.0008; // 0.0001
+        public static double kP = 0.0009; // 0.0001
         public static double kI = 0;
         public static double kD = 0; // 0.00001
         public static double kG = 0.027; // (0.088 - 0.033)/2 = 0.0275        (0.0979-0.011)/2,    0.04345   (Vup + Vdown)/2
@@ -288,6 +288,18 @@ public class Paddle {
         startProfile(getCurrentAngle(), savedVoltage);
     }
 
+    // end of auto profile
+    public void startAutoProfile(double currentAngle, double volts) {
+        profileStartAngle = currentAngle;
+        profileTargetAngle = targetAngle;
+        profileDir = Math.signum(targetAngle - currentAngle); // moving forward or backward?
+        paddle_motion_timer.reset();
+        integral = 0;
+        lastError = 0;
+        lastTargetAngle = targetAngle;
+        savedVoltage = 12;
+    }
+
     /**
      * Starts motion profile for position PID
      * @param currentAngle angle paddle is currently at
@@ -401,7 +413,7 @@ public class Paddle {
         // Move to a known position at the end of autonomous
         if(launch_state == LAUNCH_STATE.REST_END_AUTO) {
             targetAngle = currentAngle + (REST_END_AUTO_ANGLE - (currentAngle % 360));
-            startProfile(currentAngle, volts);
+            startAutoProfile(currentAngle, volts);
         }
 
         // Calculate error

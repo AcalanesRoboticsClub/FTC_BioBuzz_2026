@@ -33,17 +33,16 @@ public abstract class auto1tip extends LinearOpMode {
             : PoseFactory.degrees();
 
     private final Pose start = poseFactory.of(84.9954, 131.0753, 270);
-    private final Pose moveToHive = poseFactory.of(85, 123, 270);
     private final Pose moveToGarden = poseFactory.of(127.5, 107.5066, 90);
     private final Pose moveToGardenControl1 = poseFactory.of(85, 106.0935, 0);
     private final Pose moveToGardenControl2 = poseFactory.of(113.9938, 99.5902, 0);
     private final Pose moveToGardenControl3 = poseFactory.of(127.5, 101.4394, 0);
     private final Pose pickupFromGardenStart = poseFactory.of(127.5, 107.5066, 90);
-    private final Pose pickupFromGarden = poseFactory.of(132.7722, 129.8428, 90);
+    private final Pose pickupFromGarden = poseFactory.of(131.8963, 130.6969, 90);
     private final Pose awayFromGarden = poseFactory.of(130.8804, 124.7896, 90);
     private final Pose moveToHive2Start = poseFactory.of(130.8804, 124.7896, 90);
-    private final Pose moveToHive2 = poseFactory.of(85.3035, 123.1265, 270);
-    private final Pose parkStart = poseFactory.of(85.3035, 123.1265, 270);
+    private final Pose moveToHive2 = poseFactory.of(85.1218, 130.9864, 270);
+    private final Pose parkStart = poseFactory.of(85.1218, 130.9864, 270);
     private final Pose park = poseFactory.of(127.6074, 49.6292, 180);
     private final Pose parkControl1 = poseFactory.of(130.8949, 95.4721, 0);
 
@@ -54,10 +53,7 @@ public abstract class auto1tip extends LinearOpMode {
 
                 // Deploy Robot at starting pose, goes to elevator top
                 instant(() -> robot.deploy()),
-                waitMs(800), // ensure robot deployment
-
-                follow(follower, moveToHive()), // move forward 8 inches
-                waitMs(1000), // push back any balls that fell out
+                waitMs(500), // ensure robot deployment
 
                 // Launch 3 preloaded pollen
                 instant(() -> robot.shooter.setShootProfile(3, 0)),
@@ -134,12 +130,8 @@ public abstract class auto1tip extends LinearOpMode {
         }
     }
 
-    public Path moveToHive() {
-        return Paths.line(start, moveToHive).constant(moveToHive);
-    }
-
     public Path moveToGarden() {
-        return Paths.curve(moveToHive, moveToGardenControl1, moveToGardenControl2, moveToGardenControl3, moveToGarden).tangent();
+        return Paths.curve(start, moveToGardenControl1, moveToGardenControl2, moveToGardenControl3, moveToGarden).tangent();
     }
 
     public Path pickupFromGarden() {

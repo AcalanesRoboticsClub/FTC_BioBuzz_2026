@@ -34,10 +34,8 @@ public abstract class autoOppositeSide extends LinearOpMode {
             : PoseFactory.degrees();
 
     private final Pose start = poseFactory.of(81.0123, 10.5801, 90);
-    private final Pose moveToHive = poseFactory.of(81, 19, 90);
-    private final Pose parkStart = poseFactory.of(81, 19, 90);
     private final Pose park = poseFactory.of(126.3974, 19.8629, 180);
-    private final Pose parkControl1 = poseFactory.of(103.1821, 24.0398, 0);
+    private final Pose parkControl1 = poseFactory.of(81.7935, 31.5321, 0);
 
     // Autonomous routine
     public Command autoRoutine() {
@@ -48,9 +46,7 @@ public abstract class autoOppositeSide extends LinearOpMode {
                 instant(() -> robot.deploy()),
                 waitMs(800), // ensure robot deployment
 
-                follow(follower, moveToHive()), // move forward 8 inches
-
-                waitMs(5000), // **WAIT FOR HIVE TIP <---- ADJUST THIS**
+                waitMs(20000), // **WAIT FOR HIVE TIP <---- ADJUST THIS**
 
                 // Launch 3 preloaded pollen
                 instant(() -> robot.shooter.setShootProfile(3, 0)),
@@ -105,12 +101,8 @@ public abstract class autoOppositeSide extends LinearOpMode {
         }
     }
 
-    public Path moveToHive() {
-        return Paths.line(start, moveToHive).linear(start, moveToHive);
-    }
-
     public Path park() {
-        return Paths.curve(parkStart, parkControl1, park).linear(parkStart, park);
+        return Paths.curve(start, parkControl1, park).linear(start, park);
     }
     public void storeAllianceColor() { // Store color for teleop
         HandoffPoseStorage.alliance_color = alliance;
