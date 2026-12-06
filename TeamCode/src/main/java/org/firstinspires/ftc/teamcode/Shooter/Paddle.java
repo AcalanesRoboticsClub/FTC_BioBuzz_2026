@@ -27,7 +27,7 @@ public class Paddle {
     static double SLEW_RATE = 0.15;
 
     // Angle constants
-    final double REST_ANGLE = 270.0; // help guide objects into sleeve
+    final double REST_ANGLE = 267.0; // help guide objects into sleeve
     final double REST_UP_ANGLE = 310.0; // prevent objects from falling out
     final double REST_END_AUTO_ANGLE = 180; // rest in known pos at end of autonomous
     final double SHOOT_POS_ANGLE = 85.0;
