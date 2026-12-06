@@ -189,9 +189,7 @@ public class Shooter {
             setShootProfile();
             paddle.toggleShoot();
             pauseShootTimer.reset();
-            Shooter.numNectar = 0;
-            Shooter.numPollen = 0;
-//            pauseToShoot = true;
+            pauseToShoot = true;
         }
 //        paddle.toggleShoot();
 //        pauseToShoot = false;
@@ -214,10 +212,12 @@ public class Shooter {
 //        }
 
         // Pause to shoot to let elevator raise
-//        if (pauseToShoot && pauseShootTimer.seconds() > 3) {
+        if (pauseToShoot && pauseShootTimer.seconds() > 3) {
 //            paddle.toggleShoot();
-//            pauseToShoot = false;
-//        }
+            Shooter.numNectar = 0;
+            Shooter.numPollen = 0;
+            pauseToShoot = false;
+        }
 
         // Update hood and elevator
         hood.updateHood();
