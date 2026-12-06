@@ -222,17 +222,17 @@ public class TeleOP extends LinearOpMode {
                 robot.shooter.changeHoodPos(Shooter.HOOD_STATE.DEC);
             }
 
-            // Count number of pollen and nectar (control scheme later)
-            if (gamepad1.dpadUpWasPressed() || (gamepad2.dpadUpWasPressed() && !gamepad2.a)) {
+            // Count number of pollen and nectar
+            if (gamepad1.dpadUpWasPressed() || (gamepad2.dpadUpWasPressed() && !gamepad2.a && !gamepad2.x)) {
                 robot.shooter.incPollen();
             }
-            if (gamepad1.dpadDownWasPressed() || (gamepad2.dpadDownWasPressed() && !gamepad2.a)) {
+            if (gamepad1.dpadDownWasPressed() || (gamepad2.dpadDownWasPressed() && !gamepad2.a && !gamepad2.x)) {
                 robot.shooter.decPollen();
             }
-            if (gamepad1.dpadRightWasPressed() || (gamepad2.dpadRightWasPressed() && !gamepad2.a)) {
+            if (gamepad1.dpadRightWasPressed() || (gamepad2.dpadRightWasPressed() && !gamepad2.a && !gamepad2.x)) {
                 robot.shooter.incNectar();
             }
-            if (gamepad1.dpadLeftWasPressed() || (gamepad2.dpadLeftWasPressed() && !gamepad2.a)) {
+            if (gamepad1.dpadLeftWasPressed() || (gamepad2.dpadLeftWasPressed() && !gamepad2.a && !gamepad2.x)) {
                 robot.shooter.decNectar();
             }
 

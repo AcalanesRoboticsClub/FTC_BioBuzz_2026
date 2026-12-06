@@ -150,7 +150,7 @@ public class Shooter {
         }
         else if (numNectar == 2) {
             paddle.setShootVelocity(1900);
-            hood.setPos(0.1);
+            hood.setPos(0.11);
 //            elevator.toggleTopPos();
         }
         else {
