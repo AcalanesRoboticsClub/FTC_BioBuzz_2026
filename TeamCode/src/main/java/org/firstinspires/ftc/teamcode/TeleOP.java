@@ -132,7 +132,7 @@ public class TeleOP extends LinearOpMode {
                 double rx = -expo(deadbandExclude(calcLargestChange(gamepad1.right_stick_x, gamepad2.right_stick_x), JOYSTICK_DEADBAND), DRIVE_CURVE_EXP);
 
                 // Flip input if driver is on the other side of the field. Pedro coordinates assume red alliance
-                if(HandoffPoseStorage.alliance_color == HandoffPoseStorage.ALLIANCE.BLUE) {
+                if(HandoffPoseStorage.alliance_color == HandoffPoseStorage.ALLIANCE.RED) {
                     y *= -1;
                     x *= -1;
                     rx *= 1;

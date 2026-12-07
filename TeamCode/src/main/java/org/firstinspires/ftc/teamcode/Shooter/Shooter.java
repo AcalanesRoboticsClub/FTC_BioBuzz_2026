@@ -28,6 +28,7 @@ public class Shooter {
     boolean elevatorDeployed = false;
     ElapsedTime pauseShootTimer = new ElapsedTime();
     boolean pauseToShoot = false;
+    double volts = 14;
 
     ShotTree tree;
 
@@ -47,15 +48,23 @@ public class Shooter {
 
     public void incPollen() {
         numPollen += 1;
+        if (numPollen > 4) { numPollen = 4; }
+        setShootProfile();
     }
     public void decPollen() {
         numPollen -= 1;
+        if (numPollen < 0) { numPollen = 0; }
+        setShootProfile();
     }
     public void incNectar() {
         numNectar += 1;
+        if (numNectar > 4) { numNectar = 4; }
+        setShootProfile();
     }
     public void decNectar() {
         numNectar -= 1;
+        if (numNectar < 0) { numNectar = 0; }
+        setShootProfile();
     }
 
     /**
@@ -128,14 +137,19 @@ public class Shooter {
      * Sets the paddle, hood, and elevator to shooting positions/velocities given numPollen and numNectar
      */
     public void setShootProfile() {
-        if(numPollen == 1 || numPollen == 2) {
+        if (numPollen == 1) {
             paddle.setShootVelocity(1800);
-            hood.setPos(0.19);
+            hood.setPos(0.26);
+//            elevator.toggleTopPos();
+        }
+        if(numPollen == 2) {
+            paddle.setShootVelocity(1800);
+            hood.setPos(0.24);
 //            elevator.toggleTopPos();
         }
         else if(numPollen == 3) {
             paddle.setShootVelocity(2000);
-            hood.setPos(0.17);
+            hood.setPos(0.26);
 //            elevator.toggleTopPos();
         }
         else if(numPollen == 4) {
@@ -145,12 +159,12 @@ public class Shooter {
         }
         else if (numNectar == 1) {
             paddle.setShootVelocity(1600);
-            hood.setPos(0.13);
+            hood.setPos(0.18);
 //            elevator.toggleTopPos();
         }
         else if (numNectar == 2) {
             paddle.setShootVelocity(1900);
-            hood.setPos(0.11);
+            hood.setPos(0.1);
 //            elevator.toggleTopPos();
         }
         else {
@@ -185,10 +199,15 @@ public class Shooter {
      * Starts shoot
      */
     public void shoot() {
+        paddle.setSavedVoltage(this.volts);
         if (!isFlowerMode() && !pauseToShoot) {
-            setShootProfile();
+//            setShootProfile();
             paddle.toggleShoot();
             pauseShootTimer.reset();
+            pauseToShoot = true;
+        }
+        else if (isFlowerMode()) {
+            paddle.toggleShoot();
             pauseToShoot = true;
         }
 //        paddle.toggleShoot();
@@ -210,6 +229,7 @@ public class Shooter {
 //        else if (!elevatorDeployed) {
 //            timeToElevatorDown -= dt;
 //        }
+        this.volts = volts;
 
         // Pause to shoot to let elevator raise
         if (pauseToShoot && pauseShootTimer.seconds() > 3) {
